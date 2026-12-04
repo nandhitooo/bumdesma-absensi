@@ -129,7 +129,7 @@ class _ScanCameraScreenState extends State<ScanCameraScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _glassButton(
+                      _cameraButton(
                         icon: Icons.arrow_back_rounded,
                         onTap: () => Navigator.of(context).pop(),
                       ),
@@ -163,8 +163,8 @@ class _ScanCameraScreenState extends State<ScanCameraScreen>
                                   : 'Scan Absen Pulang',
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -172,7 +172,7 @@ class _ScanCameraScreenState extends State<ScanCameraScreen>
                       ),
                       Row(
                         children: [
-                          _glassButton(
+                          _cameraButton(
                             icon: _torchOn
                                 ? Icons.flash_on_rounded
                                 : Icons.flash_off_rounded,
@@ -180,7 +180,7 @@ class _ScanCameraScreenState extends State<ScanCameraScreen>
                             onTap: _toggleTorch,
                           ),
                           const SizedBox(width: 8),
-                          _glassButton(
+                          _cameraButton(
                             icon: Icons.cameraswitch_rounded,
                             onTap: _switchCamera,
                           ),
@@ -219,26 +219,8 @@ class _ScanCameraScreenState extends State<ScanCameraScreen>
                                 width: 250,
                                 height: 3,
                                 decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Colors.transparent,
-                                      isMasuk
-                                          ? AppColors.accent
-                                          : AppColors.warning,
-                                      Colors.transparent,
-                                    ],
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:
-                                          (isMasuk
-                                                  ? AppColors.accent
-                                                  : AppColors.warning)
-                                              .withValues(alpha: 0.8),
-                                      blurRadius: 10,
-                                      spreadRadius: 2,
-                                    ),
-                                  ],
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(2),
                                 ),
                               ),
                             );
@@ -275,15 +257,15 @@ class _ScanCameraScreenState extends State<ScanCameraScreen>
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color:
-                                (isMasuk ? AppColors.accent : AppColors.warning)
+                                (isMasuk
+                                        ? AppColors.success
+                                        : AppColors.warning)
                                     .withValues(alpha: 0.2),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             Icons.qr_code_scanner_rounded,
-                            color: isMasuk
-                                ? AppColors.accentLight
-                                : AppColors.warning,
+                            color: isMasuk ? Colors.white : AppColors.warning,
                             size: 20,
                           ),
                         ),
@@ -296,8 +278,8 @@ class _ScanCameraScreenState extends State<ScanCameraScreen>
                                 'Arahkan kamera ke QR Code',
                                 style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                               SizedBox(height: 2),
@@ -305,7 +287,7 @@ class _ScanCameraScreenState extends State<ScanCameraScreen>
                                 'GPS akan divalidasi secara otomatis',
                                 style: TextStyle(
                                   color: Colors.white70,
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                 ),
                               ),
                             ],
@@ -328,7 +310,7 @@ class _ScanCameraScreenState extends State<ScanCameraScreen>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     CircularProgressIndicator(
-                      color: AppColors.accent,
+                      color: Colors.white,
                       strokeWidth: 3,
                     ),
                     SizedBox(height: 18),
@@ -337,7 +319,7 @@ class _ScanCameraScreenState extends State<ScanCameraScreen>
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
@@ -349,24 +331,22 @@ class _ScanCameraScreenState extends State<ScanCameraScreen>
     );
   }
 
-  Widget _glassButton({
+  Widget _cameraButton({
     required IconData icon,
     required VoidCallback onTap,
     Color color = Colors.white,
   }) {
     return Material(
-      color: Colors.transparent,
+      color: Colors.black87,
+      shape: const CircleBorder(),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.5),
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white24, width: 1),
-          ),
-          child: Icon(icon, color: color, size: 20),
+        customBorder: const CircleBorder(),
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(child: Icon(icon, color: color, size: 20)),
         ),
       ),
     );
@@ -376,7 +356,7 @@ class _ScanCameraScreenState extends State<ScanCameraScreen>
     const size = 26.0;
     const thickness = 4.0;
     const radius = Radius.circular(16);
-    const borderColor = AppColors.accentLight;
+    const borderColor = Colors.white;
 
     BorderRadius borderRadius;
     Border border;

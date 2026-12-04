@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../state/auth_provider.dart';
-import '../../widgets/gradient_app_header.dart';
+import '../../widgets/app_header.dart';
 import '../../widgets/section_card.dart';
 import '../login/add_email_screen.dart';
 import '../login/change_password_screen.dart';
@@ -26,13 +26,13 @@ class ProfileScreen extends StatelessWidget {
             SizedBox(width: 10),
             Text(
               'Keluar Akun?',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
           ],
         ),
         content: const Text(
           'Anda yakin ingin keluar dari akun presensi BUMDESMA?',
-          style: TextStyle(fontSize: 13.5, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -94,17 +94,13 @@ class ProfileScreen extends StatelessWidget {
             Container(
               width: 56,
               height: 56,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: AppColors.emeraldGradient,
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft,
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: const Icon(
                 Icons.apartment_rounded,
-                color: Colors.white,
+                color: AppColors.primary,
                 size: 28,
               ),
             ),
@@ -112,8 +108,8 @@ class ProfileScreen extends StatelessWidget {
             const Text(
               'BUMDESMA Mobile',
               style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
               ),
             ),
@@ -127,7 +123,7 @@ class ProfileScreen extends StatelessWidget {
               'Dikembangkan untuk BUMDESMA Podo Rukun LKD guna mendukung kedisiplinan dan transparansi data kehadiran.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 12,
                 color: AppColors.textSecondary,
                 height: 1.4,
               ),
@@ -161,7 +157,7 @@ class ProfileScreen extends StatelessWidget {
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: GradientAppHeader(
+            child: AppHeader(
               title: 'Profil Pegawai',
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
               bottom: Row(
@@ -178,8 +174,8 @@ class ProfileScreen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: -0.2,
                           ),
                         ),
@@ -192,9 +188,13 @@ class ProfileScreen extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.16),
+                                color: Colors.transparent,
                                 borderRadius: BorderRadius.circular(
                                   AppRadius.round,
+                                ),
+                                border: Border.all(
+                                  color: Colors.white54,
+                                  width: 1,
                                 ),
                               ),
                               child: Text(
@@ -203,7 +203,7 @@ class ProfileScreen extends StatelessWidget {
                                     : 'Staf Pegawai',
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -213,7 +213,7 @@ class ProfileScreen extends StatelessWidget {
                               width: 6,
                               height: 6,
                               decoration: const BoxDecoration(
-                                color: AppColors.accentLight,
+                                color: Colors.white,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -221,8 +221,8 @@ class ProfileScreen extends StatelessWidget {
                             const Text(
                               'Aktif',
                               style: TextStyle(
-                                color: AppColors.accentLight,
-                                fontSize: 11.5,
+                                color: Colors.white70,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -363,7 +363,7 @@ class ProfileScreen extends StatelessWidget {
                               style: TextStyle(
                                 color: AppColors.danger,
                                 fontSize: 14,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -427,14 +427,14 @@ class _InfoRow extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: AppTextStyles.caption.copyWith(fontSize: 11.5),
+                    style: AppTextStyles.caption.copyWith(fontSize: 12),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     value,
                     style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
                       color: valueColor ?? AppColors.textPrimary,
                     ),
                   ),
@@ -499,8 +499,8 @@ class _ActionTile extends StatelessWidget {
                     Text(
                       label,
                       style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
                       ),
                     ),
                     if (subtitle != null) ...[
@@ -508,7 +508,7 @@ class _ActionTile extends StatelessWidget {
                       Text(
                         subtitle!,
                         style: const TextStyle(
-                          fontSize: 11.5,
+                          fontSize: 12,
                           color: AppColors.textSecondary,
                         ),
                       ),
@@ -532,8 +532,8 @@ class _ActionTile extends StatelessWidget {
                     'Penting',
                     style: TextStyle(
                       color: AppColors.warning,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

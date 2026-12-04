@@ -50,11 +50,13 @@ native_setup/           # panduan + snippet untuk wiring key Maps ke Android/iOS
 
 ### 1. Prasyarat
 
-- **Flutter 3.50.0** (channel stable) dengan **Dart 3.14.0** — versi inilah
+- **Flutter 3.50.1** (channel stable) dengan **Dart 3.14.x** — versi inilah
   yang dipakai untuk `flutter analyze` dan `flutter build apk --debug`
   terakhir (mesin Windows saat ini). `pubspec.yaml` memaku Flutter ke
-  `>=3.44.0 <=3.50.0` (3.44.0 adalah constraint Flutter tertinggi yang
-  diminta dependency yang ter-resolve, mis. `google_maps_flutter_android`).
+  `>=3.44.0 <3.51.0` (batas bawah = constraint Flutter tertinggi yang
+  diminta dependency yang ter-resolve, mis. `google_maps_flutter_android`;
+  batas atas menahan upgrade minor ke 3.51+ tapi tetap meloloskan patch
+  3.50.x, supaya `flutter pub get` tidak gagal setiap ada patch baru).
   Jalankan `flutter doctor` dulu untuk memastikan environment kamu siap.
 - **JDK 17+** untuk build Android. Mesin Windows saat ini memakai JDK bawaan
   Android Studio (JBR 25) tanpa konfigurasi tambahan, dan

@@ -6,7 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../models/attendance.dart';
 import '../../services/attendance_service.dart';
 import '../../state/auth_provider.dart';
-import '../../widgets/gradient_app_header.dart';
+import '../../widgets/app_header.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/status_badge.dart';
 
@@ -45,7 +45,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: GradientAppHeader(
+            child: AppHeader(
               title: 'Riwayat Kehadiran',
               subtitle: 'Rekap absensi bulanan dan rincian waktu kerja',
               bottom: Row(
@@ -61,11 +61,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: Colors.transparent,
                           borderRadius: BorderRadius.circular(AppRadius.md),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.25),
-                          ),
+                          border: Border.all(color: Colors.white54, width: 1),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -80,8 +78,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               DateFormat('MMMM yyyy', 'id_ID').format(_month),
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -239,7 +237,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       backgroundColor: AppColors.surface,
       labelStyle: TextStyle(
         color: selected ? Colors.white : AppColors.textSecondary,
-        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
         fontSize: 12,
       ),
       shape: RoundedRectangleBorder(
@@ -272,7 +270,7 @@ class _MetricItem extends StatelessWidget {
           '$count',
           style: TextStyle(
             fontSize: 20,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: color,
             letterSpacing: -0.5,
           ),
@@ -281,9 +279,9 @@ class _MetricItem extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontSize: 11.5,
+            fontSize: 12,
             color: AppColors.textSecondary,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w400,
           ),
         ),
       ],
@@ -326,8 +324,8 @@ class _DayCard extends StatelessWidget {
                 child: Text(
                   dateLabel,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
                     color: AppColors.textPrimary,
                   ),
                 ),
@@ -349,8 +347,8 @@ class _DayCard extends StatelessWidget {
                     'Piket Sabtu',
                     style: TextStyle(
                       color: AppColors.info,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -426,14 +424,14 @@ class _HistoryRow extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
             ),
           ),
           Text(
             time == null ? '--:--' : DateFormat('HH:mm').format(time!),
             style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
               color: time == null ? AppColors.textMuted : AppColors.textPrimary,
             ),
           ),
@@ -451,7 +449,7 @@ class _HistoryRow extends StatelessWidget {
                 'Belum Absen',
                 style: TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),

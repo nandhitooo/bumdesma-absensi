@@ -12,9 +12,9 @@ environment:
   sdk: ">=3.12.0 <4.0.0"
   # Upper bound sengaja dipaku ke Flutter yang benar-benar diuji, supaya build
   # tidak diam-diam pindah ke Flutter lebih baru (mis. template AGP 9.x).
-  # Mesin Windows ini memakai Flutter 3.50.0, jadi batas atas dinaikkan ke
-  # versi itu (bukan dihapus) agar `flutter pub get` bisa resolve di sini.
-  flutter: ">=3.44.0 <=3.50.0"
+  # Mesin Windows ini memakai Flutter 3.50.1, jadi batas atas dibuat <3.51.0
+  # (bukan dihapus): semua patch 3.50.x lolos, upgrade ke 3.51+ tetap ditahan.
+  flutter: ">=3.44.0 <3.51.0"
 
 dependencies:
   flutter:

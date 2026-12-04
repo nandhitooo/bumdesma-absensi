@@ -7,7 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../models/leave_request.dart';
 import '../../services/leave_service.dart';
 import '../../state/auth_provider.dart';
-import '../../widgets/gradient_app_header.dart';
+import '../../widgets/app_header.dart';
 import '../../widgets/section_card.dart';
 
 class LeaveFormScreen extends StatefulWidget {
@@ -140,7 +140,7 @@ class _LeaveFormScreenState extends State<LeaveFormScreen> {
       body: CustomScrollView(
         slivers: [
           const SliverToBoxAdapter(
-            child: GradientAppHeader(
+            child: AppHeader(
               title: 'Pengajuan Izin & Cuti',
               subtitle:
                   'Formulir permohonan izin sakit, keperluan, atau cuti kerja',
@@ -160,8 +160,8 @@ class _LeaveFormScreenState extends State<LeaveFormScreen> {
                       const Text(
                         'Pilih Jenis Pengajuan',
                         style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -171,7 +171,7 @@ class _LeaveFormScreenState extends State<LeaveFormScreen> {
                             LeaveType.izin,
                             'Izin',
                             Icons.event_note_rounded,
-                            AppColors.accent,
+                            AppColors.primary,
                           ),
                           const SizedBox(width: 8),
                           _typeOption(
@@ -195,8 +195,8 @@ class _LeaveFormScreenState extends State<LeaveFormScreen> {
                       const Text(
                         'Tanggal Berhalangan',
                         style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -242,7 +242,7 @@ class _LeaveFormScreenState extends State<LeaveFormScreen> {
                                       color: _startDate != null
                                           ? AppColors.textPrimary
                                           : AppColors.textMuted,
-                                      fontSize: 13.5,
+                                      fontSize: 14,
                                       fontWeight: _startDate != null
                                           ? FontWeight.w600
                                           : FontWeight.w400,
@@ -263,8 +263,8 @@ class _LeaveFormScreenState extends State<LeaveFormScreen> {
                                       '$_daysCount Hari',
                                       style: const TextStyle(
                                         color: AppColors.primary,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
@@ -279,8 +279,8 @@ class _LeaveFormScreenState extends State<LeaveFormScreen> {
                       const Text(
                         'Alasan Pengajuan',
                         style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -297,8 +297,8 @@ class _LeaveFormScreenState extends State<LeaveFormScreen> {
                       const Text(
                         'Lampiran Dokumen (Opsional / Surat Dokter)',
                         style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -335,7 +335,7 @@ class _LeaveFormScreenState extends State<LeaveFormScreen> {
                                     child: Text(
                                       'Unggah file .pdf atau .docx',
                                       style: TextStyle(
-                                        fontSize: 13,
+                                        fontSize: 14,
                                         color: AppColors.textSecondary,
                                       ),
                                     ),
@@ -375,7 +375,7 @@ class _LeaveFormScreenState extends State<LeaveFormScreen> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.textPrimary,
                                   ),
@@ -398,50 +398,18 @@ class _LeaveFormScreenState extends State<LeaveFormScreen> {
                       const SizedBox(height: 22),
 
                       // Submit Button
-                      Container(
-                        height: 52,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: AppColors.emeraldGradient,
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(AppRadius.md),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.accent.withValues(alpha: 0.35),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(AppRadius.md),
-                            onTap: _submitting ? null : _submit,
-                            child: Center(
-                              child: _submitting
-                                  ? const SizedBox(
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.4,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : const Text(
-                                      'Kirim Pengajuan',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 0.1,
-                                      ),
-                                    ),
-                            ),
-                          ),
-                        ),
+                      ElevatedButton(
+                        onPressed: _submitting ? null : _submit,
+                        child: _submitting
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.4,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text('Kirim Pengajuan'),
                       ),
                     ],
                   ),
@@ -503,8 +471,8 @@ class _LeaveFormScreenState extends State<LeaveFormScreen> {
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                     color: selected ? color : AppColors.textPrimary,
                   ),
                 ),
@@ -619,7 +587,7 @@ class _LeaveTile extends StatelessWidget {
       case LeaveType.sakit:
         return AppColors.danger;
       case LeaveType.izin:
-        return AppColors.accent;
+        return AppColors.primary;
     }
   }
 
@@ -659,7 +627,7 @@ class _LeaveTile extends StatelessWidget {
                 Text(
                   _typeLabel,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     fontSize: 14,
                     color: AppColors.textPrimary,
                   ),
@@ -670,7 +638,7 @@ class _LeaveTile extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
                 if (request.reason.isNotEmpty) ...[
@@ -680,7 +648,7 @@ class _LeaveTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 11.5,
+                      fontSize: 12,
                       color: AppColors.textMuted,
                     ),
                   ),
@@ -699,8 +667,8 @@ class _LeaveTile extends StatelessWidget {
               _statusLabel,
               style: TextStyle(
                 color: _statusColor,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

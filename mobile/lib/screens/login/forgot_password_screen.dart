@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../services/auth_service.dart';
-import '../../widgets/gradient_app_header.dart';
+import '../../widgets/app_header.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -112,7 +112,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       backgroundColor: AppColors.background,
       body: Column(
         children: [
-          GradientAppHeader(
+          AppHeader(
             title: 'Lupa Kata Sandi',
             subtitle: 'Pemulihan akun dan reset password pegawai',
             leading: HeaderIconButton(
@@ -152,8 +152,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             'Langkah $_step dari 2',
                             style: const TextStyle(
                               color: AppColors.primary,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -165,8 +165,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           ? 'Masukkan Nomor Induk Pegawai'
                           : 'Verifikasi OTP & Buat Sandi',
                       style: const TextStyle(
-                        fontSize: 16.5,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
                       ),
                     ),
@@ -177,7 +177,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           : 'Periksa kotak masuk email Anda dan masukkan kode OTP untuk mengatur kata sandi baru.',
                       style: const TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 12.5,
+                        fontSize: 12,
                         height: 1.35,
                       ),
                     ),
@@ -241,7 +241,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             const SizedBox(width: 8),
             Text(
               'NIP: ${_nipController.text.trim()}',
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
             ),
           ],
         ),

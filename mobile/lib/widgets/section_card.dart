@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
 
-/// Consistent white rounded "section" container reused across the app.
-/// Styled with refined border radius, subtle border outline, and soft ambient shadow.
+/// Consistent white bordered "section" container reused across the app.
 class SectionCard extends StatelessWidget {
   final Widget child;
   final String? title;
@@ -18,7 +17,7 @@ class SectionCard extends StatelessWidget {
     this.title,
     this.icon,
     this.trailing,
-    this.padding = const EdgeInsets.all(18),
+    this.padding = const EdgeInsets.all(AppSpacing.lg),
     this.backgroundColor,
   });
 
@@ -28,7 +27,7 @@ class SectionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: backgroundColor ?? AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.cardBorder, width: 1.1),
+        border: Border.all(color: AppColors.cardBorder, width: 1),
         boxShadow: AppShadows.soft,
       ),
       padding: padding,
@@ -40,14 +39,15 @@ class SectionCard extends StatelessWidget {
               children: [
                 if (icon != null) ...[
                   Container(
-                    padding: const EdgeInsets.all(6),
+                    width: 32,
+                    height: 32,
                     decoration: BoxDecoration(
                       color: AppColors.primarySoft,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
-                    child: Icon(icon, size: 16, color: AppColors.primary),
+                    child: Icon(icon, size: 18, color: AppColors.primary),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpacing.md),
                 ],
                 Expanded(
                   child: Text(title!, style: AppTextStyles.sectionTitle),
@@ -55,7 +55,7 @@ class SectionCard extends StatelessWidget {
                 ?trailing,
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.md),
           ],
           child,
         ],
@@ -64,7 +64,7 @@ class SectionCard extends StatelessWidget {
   }
 }
 
-/// Empty-state placeholder with subtle circular backdrop and friendly typography
+/// Empty-state placeholder with a neutral icon tile.
 class EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -82,44 +82,41 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpacing.xl,
+        horizontal: AppSpacing.xl,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 72,
-            height: 72,
+            width: 64,
+            height: 64,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppColors.surfaceAlt, AppColors.primarySoft],
-              ),
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.cardBorder, width: 1.2),
+              color: AppColors.primarySoft,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
-            child: Icon(icon, color: AppColors.textMuted, size: 32),
+            child: Icon(icon, color: AppColors.primary, size: 28),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 15,
-              color: AppColors.textPrimary,
-            ),
+            style: AppTextStyles.sectionTitle,
           ),
           if (message != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               message!,
               textAlign: TextAlign.center,
-              style: AppTextStyles.caption.copyWith(fontSize: 13),
+              style: AppTextStyles.caption,
             ),
           ],
-          if (action != null) ...[const SizedBox(height: 16), action!],
+          if (action != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            action!,
+          ],
         ],
       ),
     );

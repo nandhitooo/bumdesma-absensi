@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../state/auth_provider.dart';
 import '../../shell/main_shell.dart';
-import '../../widgets/gradient_app_header.dart';
+import '../../widgets/app_header.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   final bool isVoluntary; // true when opened from Profile, not forced
@@ -119,7 +119,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       backgroundColor: AppColors.background,
       body: Column(
         children: [
-          GradientAppHeader(
+          AppHeader(
             title: widget.isVoluntary
                 ? 'Ubah Kata Sandi'
                 : 'Aktivasi Sandi Baru',
@@ -154,7 +154,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           color: AppColors.primarySoft,
                           borderRadius: BorderRadius.circular(AppRadius.md),
                           border: Border.all(
-                            color: AppColors.accent.withValues(alpha: 0.25),
+                            color: AppColors.primary.withValues(alpha: 0.2),
                           ),
                         ),
                         child: const Row(
@@ -162,7 +162,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           children: [
                             Icon(
                               Icons.shield_rounded,
-                              color: AppColors.accent,
+                              color: AppColors.primary,
                               size: 20,
                             ),
                             SizedBox(width: 10),
@@ -170,10 +170,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                               child: Text(
                                 'Ini adalah login pertama Anda. Silakan ganti password sementara demi keamanan akun.',
                                 style: TextStyle(
-                                  fontSize: 12.5,
+                                  fontSize: 12,
                                   color: AppColors.primary,
                                   height: 1.35,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w400,
                                 ),
                               ),
                             ),

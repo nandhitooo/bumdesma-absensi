@@ -69,24 +69,6 @@ class ScanResultScreen extends StatelessWidget {
       backgroundColor: AppColors.primary,
       body: Stack(
         children: [
-          // Ambient graphics
-          Positioned(
-            top: -40,
-            right: -40,
-            child: Container(
-              width: 200,
-              height: 200,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    AppColors.accent.withValues(alpha: 0.15),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -103,14 +85,11 @@ class ScanResultScreen extends StatelessWidget {
                       padding: const EdgeInsets.all(26),
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(AppRadius.xxl),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.18),
-                            blurRadius: 24,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
+                        borderRadius: BorderRadius.circular(AppRadius.xl),
+                        border: Border.all(
+                          color: AppColors.cardBorder,
+                          width: 1,
+                        ),
                       ),
                       child: Column(
                         children: [
@@ -123,15 +102,8 @@ class ScanResultScreen extends StatelessWidget {
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: v.color.withValues(alpha: 0.4),
-                                width: 2,
+                                width: 1,
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: v.color.withValues(alpha: 0.25),
-                                  blurRadius: 16,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
                             ),
                             child: Icon(v.icon, color: v.color, size: 40),
                           ),
@@ -140,8 +112,8 @@ class ScanResultScreen extends StatelessWidget {
                             v.heading,
                             textAlign: TextAlign.center,
                             style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
                               color: AppColors.textPrimary,
                               letterSpacing: -0.2,
                             ),
@@ -151,7 +123,7 @@ class ScanResultScreen extends StatelessWidget {
                             v.subtitle,
                             textAlign: TextAlign.center,
                             style: AppTextStyles.caption.copyWith(
-                              fontSize: 12.5,
+                              fontSize: 12,
                             ),
                           ),
                           const SizedBox(height: 20),
@@ -218,7 +190,7 @@ class ScanResultScreen extends StatelessWidget {
                                       style: const TextStyle(
                                         color: AppColors.danger,
                                         fontWeight: FontWeight.w600,
-                                        fontSize: 13,
+                                        fontSize: 14,
                                         height: 1.35,
                                       ),
                                     ),
@@ -237,7 +209,7 @@ class ScanResultScreen extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: AppColors.primary,
-                          elevation: 2,
+                          elevation: 0,
                         ),
                         onPressed: () =>
                             Navigator.of(context).pushAndRemoveUntil(
@@ -311,7 +283,7 @@ class ScanResultScreen extends StatelessWidget {
                 const Text(
                   'Status Validasi',
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 12,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -345,15 +317,15 @@ class ScanResultScreen extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-              fontSize: 12.5,
+              fontSize: 12,
               color: AppColors.textSecondary,
             ),
           ),
           Text(
             value,
             style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
               color: valueColor ?? AppColors.textPrimary,
             ),
           ),

@@ -45,7 +45,7 @@ class _NotificationSheetState extends State<_NotificationSheet> {
           decoration: const BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.vertical(
-              top: Radius.circular(AppRadius.xxl),
+              top: Radius.circular(AppRadius.xl),
             ),
           ),
           child: Column(
@@ -131,7 +131,7 @@ class _NotificationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isPiket = item.type == NotificationType.piket;
-    final color = isPiket ? AppColors.info : AppColors.accent;
+    final color = isPiket ? AppColors.info : AppColors.primary;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -143,7 +143,7 @@ class _NotificationTile extends StatelessWidget {
         border: Border.all(
           color: item.read
               ? AppColors.cardBorder
-              : AppColors.accent.withValues(alpha: 0.3),
+              : AppColors.primary.withValues(alpha: 0.25),
           width: 1.1,
         ),
         boxShadow: AppShadows.soft,
@@ -174,8 +174,8 @@ class _NotificationTile extends StatelessWidget {
                 Text(
                   item.title,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
                     color: AppColors.textPrimary,
                   ),
                 ),
@@ -183,7 +183,7 @@ class _NotificationTile extends StatelessWidget {
                 Text(
                   item.description,
                   style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 12,
                     color: AppColors.textSecondary,
                     height: 1.35,
                   ),
@@ -203,9 +203,9 @@ class _NotificationTile extends StatelessWidget {
                         'id_ID',
                       ).format(item.createdAt),
                       style: const TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         color: AppColors.textMuted,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
                   ],

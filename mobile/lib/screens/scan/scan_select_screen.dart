@@ -6,7 +6,7 @@ import '../../models/attendance.dart';
 import '../../models/work_schedule.dart';
 import '../../services/settings_service.dart';
 import '../../state/auth_provider.dart';
-import '../../widgets/gradient_app_header.dart';
+import '../../widgets/app_header.dart';
 import '../../widgets/section_card.dart';
 import 'scan_camera_screen.dart';
 
@@ -84,7 +84,7 @@ class _ScanSelectScreenState extends State<ScanSelectScreen> {
       backgroundColor: AppColors.background,
       body: Column(
         children: [
-          GradientAppHeader(
+          AppHeader(
             title: 'Scan QR Presensi',
             subtitle: 'Pilih jenis absensi yang ingin dilakukan hari ini',
             leading: HeaderIconButton(
@@ -138,7 +138,6 @@ class _ScanSelectScreenState extends State<ScanSelectScreen> {
           description: 'Catat waktu kedatangan Anda saat tiba di kantor',
           badgeText: masukLabel,
           icon: Icons.login_rounded,
-          gradient: AppColors.emeraldGradient,
           badgeColor: AppColors.success,
           onTap: () => _openCamera(ScanType.masuk),
         ),
@@ -148,7 +147,6 @@ class _ScanSelectScreenState extends State<ScanSelectScreen> {
           description: 'Catat waktu kepulangan setelah jam kerja selesai',
           badgeText: pulangLabel,
           icon: Icons.logout_rounded,
-          gradient: AppColors.amberGradient,
           badgeColor: AppColors.warning,
           onTap: () => _openCamera(ScanType.pulang),
         ),
@@ -159,7 +157,7 @@ class _ScanSelectScreenState extends State<ScanSelectScreen> {
           decoration: BoxDecoration(
             color: AppColors.primarySoft,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColors.accent.withValues(alpha: 0.25)),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,12 +168,12 @@ class _ScanSelectScreenState extends State<ScanSelectScreen> {
                   color: Colors.white,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: AppColors.accent.withValues(alpha: 0.3),
+                    color: AppColors.primary.withValues(alpha: 0.2),
                   ),
                 ),
                 child: const Icon(
                   Icons.my_location_rounded,
-                  color: AppColors.accent,
+                  color: AppColors.primary,
                   size: 18,
                 ),
               ),
@@ -187,8 +185,8 @@ class _ScanSelectScreenState extends State<ScanSelectScreen> {
                     const Text(
                       'Validasi Lokasi GPS Aktif',
                       style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.primary,
                       ),
                     ),
@@ -217,7 +215,6 @@ class _ScanOptionCard extends StatelessWidget {
   final String description;
   final String badgeText;
   final IconData icon;
-  final List<Color> gradient;
   final Color badgeColor;
   final VoidCallback onTap;
 
@@ -226,27 +223,24 @@ class _ScanOptionCard extends StatelessWidget {
     required this.description,
     required this.badgeText,
     required this.icon,
-    required this.gradient,
     required this.badgeColor,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final primaryColor = gradient.first;
-
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.xl),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-            border: Border.all(color: AppColors.cardBorder, width: 1.2),
-            boxShadow: AppShadows.medium,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: AppColors.cardBorder, width: 1),
+            boxShadow: AppShadows.soft,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -254,24 +248,13 @@ class _ScanOptionCard extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: 50,
-                    height: 50,
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: gradient,
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: primaryColor.withValues(alpha: 0.35),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                      color: AppColors.primarySoft,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
-                    child: Icon(icon, color: Colors.white, size: 24),
+                    child: Icon(icon, color: AppColors.primary, size: 22),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -283,8 +266,8 @@ class _ScanOptionCard extends StatelessWidget {
                             Text(
                               label,
                               style: const TextStyle(
-                                fontSize: 16.5,
-                                fontWeight: FontWeight.w800,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
                                 color: AppColors.textPrimary,
                                 letterSpacing: -0.2,
                               ),
@@ -304,8 +287,8 @@ class _ScanOptionCard extends StatelessWidget {
                               child: Text(
                                 badgeText,
                                 style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
                                   color: badgeColor,
                                 ),
                               ),
@@ -315,7 +298,7 @@ class _ScanOptionCard extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           description,
-                          style: AppTextStyles.caption.copyWith(fontSize: 12.5),
+                          style: AppTextStyles.caption.copyWith(fontSize: 12),
                         ),
                       ],
                     ),
@@ -336,15 +319,15 @@ class _ScanOptionCard extends StatelessWidget {
                     Text(
                       'Buka Kamera Pemindai',
                       style: TextStyle(
-                        color: primaryColor,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(width: 6),
                     Icon(
                       Icons.arrow_forward_rounded,
-                      color: primaryColor,
+                      color: AppColors.primary,
                       size: 16,
                     ),
                   ],

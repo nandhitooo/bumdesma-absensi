@@ -14,6 +14,6 @@ void main() {
     await tester.pumpWidget(const AbsensiBumdesmaApp());
 
     expect(find.text('BUMDESMA'), findsOneWidget);
-    expect(find.text('Masuk'), findsOneWidget);
+    expect(find.text('Masuk Sekarang'), findsOneWidget);
   });
 }

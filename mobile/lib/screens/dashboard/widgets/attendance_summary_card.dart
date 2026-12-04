@@ -34,7 +34,7 @@ class AttendanceSummaryCard extends StatelessWidget {
 
   Color get _statusHeaderColor {
     if (record?.jamMasuk != null && record?.jamPulang != null) {
-      return AppColors.accent;
+      return AppColors.success;
     } else if (record?.jamMasuk != null) {
       return AppColors.info;
     } else {
@@ -69,7 +69,7 @@ class AttendanceSummaryCard extends StatelessWidget {
           : Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: _statusHeaderColor.withValues(alpha: 0.12),
+                color: _statusHeaderColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(AppRadius.round),
                 border: Border.all(
                   color: _statusHeaderColor.withValues(alpha: 0.3),
@@ -78,97 +78,59 @@ class AttendanceSummaryCard extends StatelessWidget {
               ),
               child: Text(
                 _statusHeader,
-                style: TextStyle(
+                style: AppTextStyles.caption.copyWith(
                   color: _statusHeaderColor,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-      child: Column(
+      child: Row(
         children: [
-          Row(
-            children: [
-              // Masuk Card
-              Expanded(
-                child: _AttendanceItemCard(
-                  title: 'Absen Masuk',
-                  time: _fmtTime(record?.jamMasuk),
-                  isActive: hasMasuk,
-                  icon: Icons.login_rounded,
-                  iconColor: AppColors.success,
-                  gradient: AppColors.emeraldGradient,
-                  statusWidget: record?.statusMasuk != null
-                      ? StatusBadge(status: record!.statusMasuk!, compact: true)
-                      : Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceAlt,
-                            borderRadius: BorderRadius.circular(
-                              AppRadius.round,
-                            ),
-                          ),
-                          child: const Text(
-                            'Belum Absen',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              color: AppColors.textMuted,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                  detailText: record?.statusMasuk == AttendanceStatus.terlambat
-                      ? 'Terlambat ${record?.terlambatMenit ?? ''}m'
-                      : (hasMasuk ? 'Tepat Waktu' : jadwalMasukText),
-                ),
-              ),
-              const SizedBox(width: 12),
-              // Pulang Card
-              Expanded(
-                child: _AttendanceItemCard(
-                  title: 'Absen Pulang',
-                  time: _fmtTime(record?.jamPulang),
-                  isActive: hasPulang,
-                  icon: Icons.logout_rounded,
-                  iconColor: AppColors.danger,
-                  gradient: AppColors.amberGradient,
-                  statusWidget: record?.statusPulang != null
-                      ? StatusBadge(
-                          status: record!.statusPulang!,
-                          compact: true,
-                        )
-                      : Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceAlt,
-                            borderRadius: BorderRadius.circular(
-                              AppRadius.round,
-                            ),
-                          ),
-                          child: const Text(
-                            'Belum Absen',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              color: AppColors.textMuted,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                  detailText:
-                      record?.lemburMenit != null && record!.lemburMenit! > 0
-                      ? 'Lembur ${record!.lemburMenit}m'
-                      : (hasPulang ? 'Selesai Kerja' : jadwalPulangText),
-                ),
-              ),
-            ],
+          Expanded(
+            child: _AttendanceItemCard(
+              title: 'Absen Masuk',
+              time: _fmtTime(record?.jamMasuk),
+              isActive: hasMasuk,
+              icon: Icons.login_rounded,
+              statusWidget: record?.statusMasuk != null
+                  ? StatusBadge(status: record!.statusMasuk!, compact: true)
+                  : _notCheckedIn(),
+              detailText: record?.statusMasuk == AttendanceStatus.terlambat
+                  ? 'Terlambat ${record?.terlambatMenit ?? ''}m'
+                  : (hasMasuk ? 'Tepat Waktu' : jadwalMasukText),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: _AttendanceItemCard(
+              title: 'Absen Pulang',
+              time: _fmtTime(record?.jamPulang),
+              isActive: hasPulang,
+              icon: Icons.logout_rounded,
+              statusWidget: record?.statusPulang != null
+                  ? StatusBadge(status: record!.statusPulang!, compact: true)
+                  : _notCheckedIn(),
+              detailText: record?.lemburMenit != null && record!.lemburMenit! > 0
+                  ? 'Lembur ${record!.lemburMenit}m'
+                  : (hasPulang ? 'Selesai Kerja' : jadwalPulangText),
+            ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _notCheckedIn() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceAlt,
+        borderRadius: BorderRadius.circular(AppRadius.round),
+        border: Border.all(color: AppColors.cardBorder, width: 1),
+      ),
+      child: Text(
+        'Belum Absen',
+        style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
       ),
     );
   }
@@ -179,8 +141,6 @@ class _AttendanceItemCard extends StatelessWidget {
   final String time;
   final bool isActive;
   final IconData icon;
-  final Color iconColor;
-  final List<Color> gradient;
   final Widget statusWidget;
   final String detailText;
 
@@ -189,8 +149,6 @@ class _AttendanceItemCard extends StatelessWidget {
     required this.time,
     required this.isActive,
     required this.icon,
-    required this.iconColor,
-    required this.gradient,
     required this.statusWidget,
     required this.detailText,
   });
@@ -198,18 +156,11 @@ class _AttendanceItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: isActive
-            ? AppColors.surface
-            : AppColors.surfaceAlt.withValues(alpha: 0.6),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(
-          color: isActive
-              ? iconColor.withValues(alpha: 0.25)
-              : AppColors.cardBorder,
-          width: 1.2,
-        ),
+        border: Border.all(color: AppColors.cardBorder, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,57 +171,36 @@ class _AttendanceItemCard extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: isActive
-                        ? gradient
-                        : [AppColors.textMuted, AppColors.textSecondary],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  shape: BoxShape.circle,
-                  boxShadow: isActive
-                      ? [
-                          BoxShadow(
-                            color: iconColor.withValues(alpha: 0.3),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : null,
+                  color: isActive
+                      ? AppColors.primarySoft
+                      : AppColors.surfaceAlt,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: Icon(icon, color: Colors.white, size: 16),
+                child: Icon(
+                  icon,
+                  color: isActive ? AppColors.primary : AppColors.textMuted,
+                  size: 16,
+                ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
+                child: Text(title, style: AppTextStyles.caption),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           Text(
             time,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
+            style: AppTextStyles.screenTitle.copyWith(
               color: isActive ? AppColors.textPrimary : AppColors.textMuted,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           statusWidget,
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             detailText,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
+            style: AppTextStyles.caption.copyWith(
               color: isActive ? AppColors.textSecondary : AppColors.textMuted,
             ),
           ),

@@ -71,41 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: AppColors.primary,
       body: Stack(
         children: [
-          // Background subtle ambient graphics
-          Positioned(
-            top: -60,
-            left: -60,
-            child: Container(
-              width: 220,
-              height: 220,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    AppColors.accent.withValues(alpha: 0.18),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 120,
-            right: -80,
-            child: Container(
-              width: 260,
-              height: 260,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    AppColors.accentLight.withValues(alpha: 0.12),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
+
           SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -129,17 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.35),
-                            width: 3,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.2),
-                              blurRadius: 16,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
+
                         ),
                         child: ClipOval(
                           child: Padding(
@@ -163,8 +119,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: 1.5,
                       ),
                     ),
@@ -173,30 +129,18 @@ class _LoginScreenState extends State<LoginScreen> {
                       'PODO RUKUN LKD',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppColors.accentLight.withValues(alpha: 0.95),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        color: Colors.white70,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: 2.0,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          'Sistem Presensi Pegawai Digital',
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.85),
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
-                          ),
+                      child: Text(
+                        'Sistem Presensi Pegawai Digital',
+                        style: AppTextStyles.caption.copyWith(
+                          color: Colors.white70,
                         ),
                       ),
                     ),
@@ -206,18 +150,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       padding: const EdgeInsets.all(26),
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(AppRadius.xxl),
+                        borderRadius: BorderRadius.circular(AppRadius.xl),
                         border: Border.all(
                           color: AppColors.cardBorder,
-                          width: 1.2,
+                          width: 1,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.16),
-                            blurRadius: 24,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,8 +162,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           const Text(
                             'Masuk Akun',
                             style: TextStyle(
-                              fontSize: 19,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
                               color: AppColors.textPrimary,
                               letterSpacing: -0.3,
                             ),
@@ -235,7 +172,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           const Text(
                             'Masukkan NIP dan password yang diberikan Admin',
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 12,
                               color: AppColors.textSecondary,
                               height: 1.3,
                             ),
@@ -310,74 +247,36 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: const Text(
                                 'Lupa Password?',
                                 style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
                                   color: AppColors.primary,
                                 ),
                               ),
                             ),
                           ),
                           const SizedBox(height: 14),
-                          Container(
-                            height: 52,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: AppColors.emeraldGradient,
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(AppRadius.md),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.accent.withValues(
-                                    alpha: 0.35,
+                          ElevatedButton(
+                            onPressed: auth.loading ? null : _submit,
+                            child: auth.loading
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.4,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text('Masuk Sekarang'),
+                                      SizedBox(width: AppSpacing.sm),
+                                      Icon(
+                                        Icons.arrow_forward_rounded,
+                                        size: 18,
+                                      ),
+                                    ],
                                   ),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.md,
-                                ),
-                                onTap: auth.loading ? null : _submit,
-                                child: Center(
-                                  child: auth.loading
-                                      ? const SizedBox(
-                                          width: 22,
-                                          height: 22,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2.4,
-                                            color: Colors.white,
-                                          ),
-                                        )
-                                      : const Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            Text(
-                                              'Masuk Sekarang',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 15,
-                                                fontWeight: FontWeight.w700,
-                                                letterSpacing: 0.2,
-                                              ),
-                                            ),
-                                            SizedBox(width: 8),
-                                            Icon(
-                                              Icons.arrow_forward_rounded,
-                                              color: Colors.white,
-                                              size: 18,
-                                            ),
-                                          ],
-                                        ),
-                                ),
-                              ),
-                            ),
                           ),
                         ],
                       ),
@@ -387,9 +286,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Text(
                         '© BUMDESMA Podo Rukun LKD',
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.65),
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
+                          color: Colors.white70,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
                     ),

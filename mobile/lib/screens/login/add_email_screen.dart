@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../state/auth_provider.dart';
 import '../../shell/main_shell.dart';
-import '../../widgets/gradient_app_header.dart';
+import '../../widgets/app_header.dart';
 
 class AddEmailScreen extends StatefulWidget {
   const AddEmailScreen({super.key});
@@ -77,7 +77,7 @@ class _AddEmailScreenState extends State<AddEmailScreen> {
       backgroundColor: AppColors.background,
       body: Column(
         children: [
-          GradientAppHeader(
+          AppHeader(
             title: voluntary
                 ? 'Ubah Email Terdaftar'
                 : 'Lengkapi Email Pemulihan',
@@ -126,10 +126,10 @@ class _AddEmailScreenState extends State<AddEmailScreen> {
                               child: Text(
                                 'Akun Anda belum memiliki email tercatat. Email ini wajib diisi untuk verifikasi kode OTP.',
                                 style: TextStyle(
-                                  fontSize: 12.5,
+                                  fontSize: 12,
                                   color: AppColors.textPrimary,
                                   height: 1.35,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w400,
                                 ),
                               ),
                             ),

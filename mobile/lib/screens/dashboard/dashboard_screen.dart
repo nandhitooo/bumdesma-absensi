@@ -8,7 +8,7 @@ import '../../state/attendance_provider.dart';
 import '../../state/auth_provider.dart';
 import '../../state/notification_provider.dart';
 import '../../state/settings_provider.dart';
-import '../../widgets/gradient_app_header.dart';
+import '../../widgets/app_header.dart';
 import '../history/history_screen.dart';
 import '../leave/leave_form_screen.dart';
 import '../notification/notification_panel.dart';
@@ -139,8 +139,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Text(
                         'BUMDESMA Podo Rukun LKD',
                         style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       Text(
@@ -213,7 +213,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Text(
                   subtitle,
                   style: const TextStyle(
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
@@ -295,7 +295,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           icon: Icons.qr_code_scanner_rounded,
                           label: 'Scan Absen',
                           subtitle: 'Masuk / Pulang',
-                          gradient: AppColors.emeraldGradient,
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => const ScanSelectScreen(),
@@ -309,7 +308,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           icon: Icons.event_note_rounded,
                           label: 'Izin & Cuti',
                           subtitle: 'Ajukan Form',
-                          gradient: AppColors.blueGradient,
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => const LeaveFormScreen(),
@@ -327,10 +325,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           icon: Icons.history_rounded,
                           label: 'Riwayat',
                           subtitle: 'Rekap Kehadiran',
-                          gradient: [
-                            const Color(0xFF6D28D9),
-                            const Color(0xFF8B5CF6),
-                          ],
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => const HistoryScreen(),
@@ -344,10 +338,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           icon: Icons.business_rounded,
                           label: 'Info Kantor',
                           subtitle: 'Jadwal & Lokasi',
-                          gradient: [
-                            const Color(0xFF0D9488),
-                            const Color(0xFF14B8A6),
-                          ],
                           onTap: _showOfficeInfo,
                         ),
                       ),
@@ -370,7 +360,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final timeStr = DateFormat('HH:mm:ss').format(_currentTime);
     final initial = nama.isNotEmpty ? nama[0].toUpperCase() : '?';
 
-    return GradientAppHeader(
+    return AppHeader(
       title: '',
       padding: EdgeInsets.zero,
       bottom: Padding(
@@ -399,8 +389,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             '${_greeting()},',
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.85),
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w500,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w400,
                             ),
                           ),
                         ],
@@ -412,8 +402,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 19,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -436,16 +426,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
             const SizedBox(height: 18),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  width: 1.1,
-                ),
-              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
               child: Row(
                 children: [
                   Icon(
@@ -459,38 +441,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       todayStr,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.92),
-                        fontSize: 12.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.accent.withValues(alpha: 0.35),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.access_time_rounded,
-                          size: 12,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '$timeStr WIB',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
+                  Text(
+                    '$timeStr WIB',
+                    style: AppTextStyles.caption.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
