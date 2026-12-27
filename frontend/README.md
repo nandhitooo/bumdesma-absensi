@@ -2,41 +2,58 @@
 
 Aplikasi web untuk Admin & Pimpinan BUMDESMA (Badan Usaha Milik Desa
 Bersama) mengelola absensi pegawai. Dibangun dengan **React + Vite +
-Tailwind CSS**, terhubung ke REST API `backend`.
+Tailwind CSS**, terhubung ke REST API `backend`. Aplikasi mobile pegawai
+**E-Absensi** (Flutter) dikelola di repositori terpisah dan memakai API yang
+sama.
 
 > **Bagian dari monorepo.** Folder ini adalah salah satu workspace npm di
-> monorepo yang sama dengan `backend`. Dependency di-install **sekali
-> di root** (satu `node_modules`, satu `package-lock.json`), dan frontend
-> dijalankan lewat script root `npm run dev:frontend` / `npm run dev:all`.
-> Panduan lengkap: lihat `README.md` di root monorepo.
+> monorepo yang sama dengan `backend`. Dependency di-install **sekali di root**
+> (satu `node_modules`, satu `package-lock.json`), dan frontend dijalankan
+> lewat script root `npm run dev:frontend` / `npm run dev:all`. Panduan
+> lengkap: lihat `README.md` di root monorepo.
 
 ---
 
 ## 🚀 Teknologi
 
-- **React** + **Vite**
-- **Tailwind CSS**
-- **Font Awesome** (ikon)
+- **React 19** + **Vite 8** (code-splitting per halaman via `React.lazy`)
+- **Tailwind CSS 3**
+- **Font Awesome 6** (ikon, via CDN di `index.html`)
 - **Google Fonts** — Nunito
-- **axios** — HTTP client ke backend
+- **axios** — HTTP client ke backend, interceptor JWT + single-flight refresh token
+- **Context API** — `AuthContext` (sesi & role) dan `ModalContext` (dialog/konfirmasi)
 
 ---
 
 ## ✨ Fitur
 
-| Halaman       | Deskripsi                                                        |
-| ------------- | ----------------------------------------------------------------- |
-| 🔐 Login      | Autentikasi Admin/Pimpinan (**username** + password)              |
-| 📊 Dashboard  | Statistik kehadiran & grafik mingguan                             |
-| 👥 Pegawai    | Manajemen data pegawai (CRUD, tabel `users`)                     |
-| 📋 Absensi    | Rekap & koreksi manual data absensi harian                        |
-| 🧹 Piket      | Penjadwalan piket + tombol **Kirim Notifikasi** ke app mobile pegawai |
-| 📅 Izin/Cuti  | Peninjauan (Admin) & keputusan akhir (Pimpinan) atas pengajuan    |
-| 📈 Laporan    | Ringkasan kehadiran, izin, dan alpa; export PDF/Spreadsheet        |
-| ⚙️ Pengaturan | Jam kerja, lokasi kantor, hari libur, ganti password              |
+| Halaman       | Deskripsi |
+| ------------- | --- |
+| 🔐 Login      | Autentikasi Admin/Pimpinan (**username** + password), sesi disimpan di `localStorage` dan diperbarui otomatis lewat refresh token |
+| 📊 Dashboard  | Statistik kehadiran hari ini (total pegawai, hadir, terlambat, belum absen, izin/cuti, lembur) & daftar aktivitas absensi |
+| 👥 Pegawai    | Daftar & pencarian pegawai (semua role bisa lihat); Admin dapat tambah/edit/hapus, aktif/nonaktifkan, pagination server-side |
+| 📋 Absensi    | Monitoring absensi harian (filter tanggal, status, pencarian), Admin dapat menambah data manual dan mengoreksi absensi |
+| 🧹 Piket      | Jadwal piket Sabtu, assign multi-pegawai dengan konfirmasi massal, notifikasi otomatis, tukar jadwal (mediasi Admin), dan panel giliran piket otomatis |
+| 📅 Izin/Cuti  | Filter status/pencarian, Admin meneruskan pengajuan, Pimpinan menyetujui/menolak, lihat lampiran surat |
+| 📈 Laporan    | Rekap harian, mingguan, bulanan, dan tahunan; export **PDF** atau **Spreadsheet (XLSX)** |
+| ⚙️ Pengaturan | Info radius/koordinat kantor, peta lokasi, jam kerja, QR Code absensi, hari libur nasional, ganti password/username, backup/restore, dan log aktivitas |
 
-> Pegawai **tidak** login lewat website ini — mereka pakai app mobile
-> (NIP + password). Website ini khusus untuk Admin & Pimpinan.
+> Pegawai **tidak** login lewat website ini — mereka memakai aplikasi mobile
+> E-Absensi (NIP + password). Website ini khusus untuk Admin & Pimpinan.
+
+### Hak akses singkat
+
+| Fitur | Admin | Pimpinan |
+| --- | --- | --- |
+| Lihat Dashboard, Pegawai, Absensi, Piket, Izin/Cuti, Laporan, Pengaturan | ✅ | ✅ |
+| Tambah/edit/hapus/aktifkan pegawai | ✅ | ❌ |
+| Tambah/koreksi absensi manual | ✅ | ❌ |
+| Assign piket, kelola tukar jadwal, atur giliran piket | ✅ | ❌ |
+| Teruskan pengajuan izin/cuti | ✅ | ❌ |
+| Setujui/tolak pengajuan izin/cuti | ❌ | ✅ |
+| Ubah lokasi, radius, QR Code, hari libur, jam kerja | ✅ | ❌ |
+| Ganti password & username sendiri | ✅ | ✅ |
+| Backup/restore data & lihat log aktivitas | ✅ | ❌ |
 
 ---
 
@@ -68,11 +85,7 @@ npm run dev:frontend     # hanya frontend (Vite, http://localhost:5173)
 npm run dev:all          # frontend + backend sekaligus di satu terminal
 ```
 
-Kalau mau menjalankan langsung dari folder ini, tetap arahkan ke workspace-nya:
-
-```bash
-npm run dev -w frontend
-```
+Kalau menjalankan langsung dari folder `frontend`, cukup `npm run dev`.
 
 Buka browser dan akses: `http://localhost:5173`
 
@@ -82,6 +95,13 @@ Buka browser dan akses: `http://localhost:5173`
 npm run build -w frontend    # hasil build -> frontend/dist
 npm run preview -w frontend  # cek hasil build secara lokal
 npm run lint -w frontend     # ESLint untuk kode frontend
+```
+
+Untuk production dengan Docker (nginx menyajikan hasil build dan mem-proxy
+`/api` ke backend), jalankan dari root monorepo:
+
+```bash
+docker compose up -d --build   # akses http://localhost:8080
 ```
 
 ### Menambah dependency
@@ -99,37 +119,68 @@ Jangan menjalankan `npm install` di dalam folder ini — itu membuat
 ## 📂 Struktur Proyek
 
 ```
-src/
-├── components/
-│   ├── Sidebar.jsx        # Navigasi sidebar
-│   └── Topbar.jsx         # Header halaman
-├── context/
-│   └── AuthContext.jsx    # State login, persist token di localStorage
-├── lib/
-│   └── api.js             # axios client + interceptor JWT
-├── pages/
-│   ├── Login.jsx          # Login username + password (admin-login)
-│   ├── Dashboard.jsx
-│   ├── Pegawai.jsx        # CRUD pegawai (tabel users, tanpa role/departemen)
-│   ├── Absensi.jsx
-│   ├── Piket.jsx          # Assign piket + tombol Kirim Notifikasi
-│   ├── Cuti.jsx
-│   ├── Laporan.jsx
-│   └── Pengaturan.jsx
-├── App.jsx
-├── main.jsx
-└── index.css
+frontend/
+├── Dockerfile                 # Build Vite + serve nginx
+├── nginx.conf                 # Proxy /api/, /uploads/, /health
+├── index.html                 # Entry HTML (font, Font Awesome, favicon)
+├── vite.config.js
+├── tailwind.config.js
+├── postcss.config.js
+├── eslint.config.js
+├── .env.example               # Contoh VITE_API_BASE_URL
+├── public/                    # Aset statis publik (favicon.svg, icons.svg)
+├── screenshots/               # Tangkapan layar dokumentasi
+└── src/
+    ├── main.jsx               # Entry point (AuthProvider + ModalProvider)
+    ├── App.jsx                # Shell SPA + lazy-load halaman
+    ├── index.css
+    ├── assets/                # Logo podo-rukun.webp, gambar hero, dll.
+    ├── components/
+    │   ├── Sidebar.jsx        # Navigasi sidebar + logout
+    │   ├── Topbar.jsx         # Header halaman + info user
+    │   ├── Pagination.jsx
+    │   ├── IndonesianDatePickers.jsx
+    │   ├── SaturdayPicker.jsx
+    │   ├── ConfirmDeleteModal.jsx
+    │   ├── PiketRotationCard.jsx  # Panel giliran piket otomatis
+    │   ├── BackupCard.jsx         # Export/restore backup JSON (admin)
+    │   └── AktivitasLogCard.jsx   # Log aktivitas sistem (admin)
+    ├── context/
+    │   ├── AuthContext.jsx    # State login, token & user di localStorage
+    │   ├── ModalContext.jsx   # Dialog alert/confirm global
+    │   ├── useAuth.js
+    │   └── useModal.js
+    ├── lib/
+    │   └── api.js             # axios client + interceptor JWT + refresh token
+    ├── data/
+    │   └── mockData.js
+    └── pages/
+        ├── Login.jsx          # Login username + password (admin-login)
+        ├── Dashboard.jsx
+        ├── Pegawai.jsx        # CRUD pegawai (tabel users)
+        ├── Absensi.jsx        # Monitoring + tambah/koreksi manual
+        ├── Piket.jsx          # Jadwal piket, tukar, giliran
+        ├── Cuti.jsx           # Peninjauan & keputusan izin/cuti
+        ├── Laporan.jsx        # Rekap + export PDF/XLSX
+        └── Pengaturan.jsx     # Lokasi, jam kerja, QR, hari libur, akun, backup
 ```
 
 ---
 
-## 🔐 Login
+## 🔐 Login & Sesi
 
 Login memakai **username + password** ke `POST /api/auth/admin-login`
 (bukan NIP — NIP dipakai khusus login pegawai di app mobile). Akun
 tersimpan di tabel `admin_accounts` pada backend, dibedakan lewat kolom
 `role` (`admin` / `pimpinan`); sidebar & hak akses menyesuaikan role akun
 yang login.
+
+- `accessToken`, `refreshToken`, dan `user` disimpan di `localStorage`.
+- Setiap request membawa header `Authorization: Bearer <accessToken>`.
+- Jika request mendapat 401, `lib/api.js` mencoba refresh token **sekali**
+  (single-flight: banyak request bersamaan hanya memicu satu refresh) lalu
+  mengulang request asli.
+- Jika refresh gagal, sesi dihapus dan aplikasi kembali ke halaman Login.
 
 ### Akun default (dari seeder backend)
 
@@ -140,16 +191,39 @@ yang login.
 
 ---
 
-## 🧹 Fitur Notifikasi Piket
+## 🧹 Fitur Piket, Tukar Jadwal & Giliran
+
+### Penugasan piket & notifikasi otomatis
 
 Alur di halaman **Piket**:
-1. Admin assign piket ke pegawai seperti biasa (tombol **Assign Piket**).
-2. Baris jadwal piket baru muncul dengan status **belum terkirim** (tombol
-   biru **"Kirim Notifikasi"**).
-3. Admin klik tombol itu → backend membuat notifikasi in-app untuk pegawai
-   bersangkutan → status berubah jadi badge hijau **"Terkirim"**.
-4. Pegawai melihat badge merah di lonceng Dashboard app mobile begitu
-   notifikasi terkirim.
+
+1. Admin memilih tanggal **Sabtu**, lalu klik **Assign Piket**.
+2. Tambahkan satu atau beberapa pegawai; baris masih berstatus **pending**
+   sampai dikonfirmasi.
+3. Tutup modal, lalu klik tombol **Konfirmasi Piket (N)** di atas pagination.
+4. Backend menyimpan jadwal (`POST /api/piket`) dan **otomatis** membuat
+   notifikasi in-app + mengirim push FCM ke pegawai yang baru ditugaskan.
+5. Tidak ada lagi tombol manual **"Kirim Notifikasi"** per baris; endpoint
+   lama `POST /api/piket/:id/notify` hanya dipertahankan untuk kompatibilitas.
+
+### Tukar jadwal piket
+
+Tukar jadwal dimediasi Admin (tidak ada pengajuan dari app mobile):
+Admin mencatat permintaan tukar untuk pegawai pengganti, mencatat kesediaan
+pengganti, lalu memberi keputusan setuju/tolak atau membatalkan permintaan.
+Jika disetujui, jadwal berpindah ke pegawai pengganti dan notifikasi dikirim
+ke kedua pegawai.
+
+### Giliran piket otomatis
+
+Tombol **Atur Jadwal Bergilir** membuka panel `PiketRotationCard`:
+
+- Admin dapat mengaktifkan giliran, mengatur Sabtu pertama siklus, jumlah
+  pegawai per Sabtu, jumlah pekan ke depan, mengurutkan daftar pegawai, dan
+  men-generate jadwal.
+- Pimpinan hanya dapat melihat panel (tanpa mengubah).
+- Backend juga mengisi giliran secara berkala otomatis (default tiap 6 jam)
+  dan mengirim notifikasi ke pegawai yang mendapat jadwal.
 
 ---
 
@@ -183,16 +257,19 @@ Alur di halaman **Piket**:
 
 ## 🖼️ Logo
 
-Letakkan file logo di `public/logo.png` agar tampil di sidebar dan halaman login.
+Logo web ada di `src/assets/podo-rukun.webp` dan dipakai oleh `Sidebar.jsx`,
+halaman `Login.jsx`, serta favicon di `index.html` (`image/webp`). Tidak perlu
+menyalin logo ke `public/logo.png`.
 
 ---
 
 ## Catatan CORS
 
-Backend sudah mengaktifkan `cors()` secara default (mengizinkan semua origin)
-sehingga tidak perlu konfigurasi tambahan untuk development. Untuk
-production, batasi origin di `src/app.js` backend sesuai domain frontend
-yang di-deploy.
+Backend membaca daftar origin dari env `CORS_ORIGINS` (dipisah koma). Jika
+kosong, semua origin diizinkan sehingga development lokal tidak perlu
+konfigurasi tambahan. Untuk production, isi `CORS_ORIGINS` di `backend/.env`
+dengan domain frontend yang di-deploy. Jika memakai Docker Compose (nginx),
+browser memanggil `/api` same-origin sehingga tidak terkena CORS.
 
 ---
 
