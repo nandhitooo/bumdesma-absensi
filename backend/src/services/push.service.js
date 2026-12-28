@@ -115,8 +115,13 @@ async function pushToUser(userId, { title, message, type, notificationId }) {
       android: {
         priority: 'high',
         // Channel harus sama dengan yang dibuat app
-        // (lib/services/fcm_push_service.dart).
-        channel_id: channelId,
+        // (lib/services/fcm_push_service.dart). Format firebase-admin memakai
+        // notification.channelId (camelCase); SDK yang memetakannya ke
+        // channel_id saat mengirim ke FCM. Menaruh channel_id langsung di
+        // android ditolak FCM sebagai field tidak dikenal.
+        notification: {
+          channelId,
+        },
       },
       apns: {
         payload: { aps: { sound: 'default' } },
@@ -129,12 +134,35 @@ async function pushToUser(userId, { title, message, type, notificationId }) {
 
     const res = await getMessaging().sendEachForMulticast(messagePayload);
 
-    // Token invalid/expired -> hapus supaya tabel tidak menumpuk sampah.
-    const invalid = res.responses
-      .map((r, i) => (r.success ? null : rows[i].token))
-      .filter(Boolean);
+    // Hanya token yang memang tidak valid/tidak terdaftar yang dihapus.
+    // Kegagalan lain (kredensial, jaringan, payload, kuota) tidak menghapus
+    // token karena tokennya masih sah; cukup dicatat kode error-nya di log.
+    const invalidTokenCodes = new Set([
+      'messaging/registration-token-not-registered',
+      'messaging/invalid-registration-token',
+    ]);
+    const invalid = [];
+    const otherFailures = [];
+    res.responses.forEach((r, i) => {
+      if (r.success) return;
+      const code = r.error && r.error.code ? r.error.code : 'unknown';
+      if (invalidTokenCodes.has(code)) {
+        invalid.push(rows[i].token);
+      } else {
+        otherFailures.push({
+          code,
+          message: r.error && r.error.message ? r.error.message : String(r.error),
+        });
+      }
+    });
     if (invalid.length > 0) {
       await PushToken.destroy({ where: { token: invalid } });
+    }
+    if (otherFailures.length > 0) {
+      console.error(
+        '[push] Sebagian pengiriman FCM gagal (token tidak dihapus):',
+        otherFailures
+      );
     }
   } catch (err) {
     // Jangan pernah biarkan kegagalan push menggagalkan request utama
