@@ -6,6 +6,7 @@ import {
 } from "../components/IndonesianDatePickers";
 import AktivitasLogCard from "../components/AktivitasLogCard";
 import BackupCard from "../components/BackupCard";
+import AdminPasswordModal from "../components/AdminPasswordModal";
 import api, { getErrorMessage, FILE_BASE_URL } from "../lib/api";
 import { useAuth } from "../context/useAuth";
 import { useModal } from "../context/useModal";
@@ -50,39 +51,20 @@ function ModalWrapper({
 // terpisah lewat tombol "edit" di masing-masing baris tabel, bukan lewat
 // satu form gabungan seperti sebelumnya.
 function JadwalKerjaModal({ schedule, dayLabel, onClose, onSaved }) {
-  const { alert } = useModal();
   const [masuk, setMasuk] = useState(schedule?.start_time?.slice(0, 5) || "");
   const [pulang, setPulang] = useState(schedule?.end_time?.slice(0, 5) || "");
   const [toleransi, setToleransi] = useState(
     schedule?.late_tolerance_minutes ?? 15,
   );
-  const [saving, setSaving] = useState(false);
-
-  const handleSave = async () => {
-    setSaving(true);
-    try {
-      await api.put(`/settings/work-schedule/${schedule.day_type}`, {
-        start_time: `${masuk}:00`,
-        end_time: `${pulang}:00`,
-        late_tolerance_minutes: Number(toleransi),
-      });
-      onSaved();
-    } catch (err) {
-      await alert(getErrorMessage(err, "Gagal menyimpan jadwal kerja."), {
-        title: "Gagal Menyimpan",
-        danger: true,
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
+  const [askPassword, setAskPassword] = useState(false);
 
   return (
+    <>
     <ModalWrapper
       title={`Jam Kerja - ${dayLabel}`}
       onClose={onClose}
-      onSave={handleSave}
-      saving={saving}
+      onSave={() => setAskPassword(true)}
+      saving={false}
     >
       <div className="flex flex-col gap-3">
         <div>
@@ -121,41 +103,40 @@ function JadwalKerjaModal({ schedule, dayLabel, onClose, onSaved }) {
         </div>
       </div>
     </ModalWrapper>
+    {askPassword && (
+      <AdminPasswordModal
+        message="Masukkan password admin untuk menyimpan jadwal kerja."
+        confirmLabel="Simpan"
+        onCancel={() => setAskPassword(false)}
+        onAuthorized={async (adminPassword) => {
+          await api.put(`/settings/work-schedule/${schedule.day_type}`, {
+            start_time: `${masuk}:00`,
+            end_time: `${pulang}:00`,
+            late_tolerance_minutes: Number(toleransi),
+            adminPassword,
+          });
+          onSaved();
+        }}
+      />
+    )}
+    </>
   );
 }
 
 // Koordinat kantor. Dipisah dari radius geofencing supaya masing-masing
 // parameter bisa diubah tanpa perlu mengetik ulang parameter yang lain.
 function LokasiModal({ settings, onClose, onSaved }) {
-  const { alert } = useModal();
   const [lat, setLat] = useState(settings?.office_latitude ?? "");
   const [lng, setLng] = useState(settings?.office_longitude ?? "");
-  const [saving, setSaving] = useState(false);
-
-  const handleSave = async () => {
-    setSaving(true);
-    try {
-      await api.put("/settings", {
-        office_latitude: lat,
-        office_longitude: lng,
-      });
-      onSaved();
-    } catch (err) {
-      await alert(getErrorMessage(err, "Gagal menyimpan lokasi kantor."), {
-        title: "Gagal Menyimpan",
-        danger: true,
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
+  const [askPassword, setAskPassword] = useState(false);
 
   return (
+    <>
     <ModalWrapper
       title="Lokasi Kantor"
       onClose={onClose}
-      onSave={handleSave}
-      saving={saving}
+      onSave={() => setAskPassword(true)}
+      saving={false}
     >
       <div className="flex flex-col gap-3">
         <div>
@@ -180,36 +161,37 @@ function LokasiModal({ settings, onClose, onSaved }) {
         </div>
       </div>
     </ModalWrapper>
+    {askPassword && (
+      <AdminPasswordModal
+        message="Masukkan password admin untuk menyimpan lokasi kantor."
+        confirmLabel="Simpan"
+        onCancel={() => setAskPassword(false)}
+        onAuthorized={async (adminPassword) => {
+          await api.put("/settings", {
+            office_latitude: lat,
+            office_longitude: lng,
+            adminPassword,
+          });
+          onSaved();
+        }}
+      />
+    )}
+    </>
   );
 }
 
 // Radius geofencing, terpisah dari koordinat kantor.
 function RadiusModal({ settings, onClose, onSaved }) {
-  const { alert } = useModal();
   const [radius, setRadius] = useState(settings?.geofence_radius_meters ?? "");
-  const [saving, setSaving] = useState(false);
-
-  const handleSave = async () => {
-    setSaving(true);
-    try {
-      await api.put("/settings", { geofence_radius_meters: radius });
-      onSaved();
-    } catch (err) {
-      await alert(getErrorMessage(err, "Gagal menyimpan radius geofencing."), {
-        title: "Gagal Menyimpan",
-        danger: true,
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
+  const [askPassword, setAskPassword] = useState(false);
 
   return (
+    <>
     <ModalWrapper
       title="Radius Geofencing"
       onClose={onClose}
-      onSave={handleSave}
-      saving={saving}
+      onSave={() => setAskPassword(true)}
+      saving={false}
     >
       <div>
         <label className="text-xs font-bold text-gray-500 mb-1 block">
@@ -228,6 +210,21 @@ function RadiusModal({ settings, onClose, onSaved }) {
         </p>
       </div>
     </ModalWrapper>
+    {askPassword && (
+      <AdminPasswordModal
+        message="Masukkan password admin untuk menyimpan radius geofencing."
+        confirmLabel="Simpan"
+        onCancel={() => setAskPassword(false)}
+        onAuthorized={async (adminPassword) => {
+          await api.put("/settings", {
+            geofence_radius_meters: radius,
+            adminPassword,
+          });
+          onSaved();
+        }}
+      />
+    )}
+    </>
   );
 }
 
@@ -371,30 +368,15 @@ function UpdateUsernameModal({ onClose }) {
 // men-generate satu kali lewat halaman Pengaturan, QR Code lama otomatis
 // dinonaktifkan setiap kali regenerasi dilakukan.
 function GenerateQrModal({ hasExisting, onClose, onSaved }) {
-  const { alert } = useModal();
-  const [saving, setSaving] = useState(false);
-
-  const handleGenerate = async () => {
-    setSaving(true);
-    try {
-      await api.post("/settings/qr-code/generate");
-      onSaved();
-    } catch (err) {
-      await alert(getErrorMessage(err, "Gagal men-generate QR Code."), {
-        title: "Gagal Generate QR Code",
-        danger: true,
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
+  const [askPassword, setAskPassword] = useState(false);
 
   return (
+    <>
     <ModalWrapper
       title={hasExisting ? "Regenerasi QR Code" : "Generate QR Code"}
       onClose={onClose}
-      onSave={handleGenerate}
-      saving={saving}
+      onSave={() => setAskPassword(true)}
+      saving={false}
       saveLabel={hasExisting ? "Regenerasi Sekarang" : "Generate Sekarang"}
       savingLabel="Memproses..."
     >
@@ -404,6 +386,18 @@ function GenerateQrModal({ hasExisting, onClose, onSaved }) {
           : "Sistem akan membuat QR Code statis untuk titik absensi kantor. QR Code ini berlaku selamanya dan dapat dicetak untuk dipasang di kantor."}
       </p>
     </ModalWrapper>
+    {askPassword && (
+      <AdminPasswordModal
+        message="Masukkan password admin untuk memproses QR Code absensi."
+        confirmLabel={hasExisting ? "Regenerasi Sekarang" : "Generate Sekarang"}
+        onCancel={() => setAskPassword(false)}
+        onAuthorized={async (adminPassword) => {
+          await api.post("/settings/qr-code/generate", { adminPassword });
+          onSaved();
+        }}
+      />
+    )}
+    </>
   );
 }
 
@@ -444,7 +438,7 @@ function HariLiburModal({ existing, editData, editIndex, onClose, onSaved }) {
   const [mulai, setMulai] = useState(editData?.tanggal_mulai || "");
   const [selesai, setSelesai] = useState(editData?.tanggal_selesai || "");
   const [keterangan, setKeterangan] = useState(editData?.keterangan || "");
-  const [saving, setSaving] = useState(false);
+  const [askPassword, setAskPassword] = useState(false);
 
   const handleSave = async () => {
     if (!mulai || !selesai) {
@@ -476,38 +470,16 @@ function HariLiburModal({ existing, editData, editIndex, onClose, onSaved }) {
       return;
     }
 
-    setSaving(true);
-    try {
-      const entry = {
-        tanggal_mulai: mulai,
-        tanggal_selesai: selesai,
-        keterangan,
-      };
-      let next;
-      if (isEdit) {
-        next = existing.map((h, idx) => (idx === editIndex ? entry : h));
-      } else {
-        next = [...existing, entry];
-      }
-      next.sort((a, b) => a.tanggal_mulai.localeCompare(b.tanggal_mulai));
-      await api.put("/settings", { national_holidays: next });
-      onSaved();
-    } catch (err) {
-      await alert(getErrorMessage(err, "Gagal menyimpan hari libur."), {
-        title: "Gagal Menyimpan",
-        danger: true,
-      });
-    } finally {
-      setSaving(false);
-    }
+    setAskPassword(true);
   };
 
   return (
+    <>
     <ModalWrapper
       title={isEdit ? "Edit Hari Libur" : "Tambah Hari Libur Nasional"}
       onClose={onClose}
       onSave={handleSave}
-      saving={saving}
+      saving={false}
     >
       <div className="flex flex-col gap-3">
         <div className="grid grid-cols-2 gap-3">
@@ -572,6 +544,33 @@ function HariLiburModal({ existing, editData, editIndex, onClose, onSaved }) {
         </p>
       </div>
     </ModalWrapper>
+    {askPassword && (
+      <AdminPasswordModal
+        message="Masukkan password admin untuk menyimpan hari libur."
+        confirmLabel="Simpan"
+        onCancel={() => setAskPassword(false)}
+        onAuthorized={async (adminPassword) => {
+          const entry = {
+            tanggal_mulai: mulai,
+            tanggal_selesai: selesai,
+            keterangan,
+          };
+          let next;
+          if (isEdit) {
+            next = existing.map((h, idx) => (idx === editIndex ? entry : h));
+          } else {
+            next = [...existing, entry];
+          }
+          next.sort((a, b) => a.tanggal_mulai.localeCompare(b.tanggal_mulai));
+          await api.put("/settings", {
+            national_holidays: next,
+            adminPassword,
+          });
+          onSaved();
+        }}
+      />
+    )}
+    </>
   );
 }
 
@@ -593,6 +592,7 @@ export default function Pengaturan() {
   const [holidayFilterYear, setHolidayFilterYear] = useState("");
   const [holidayFilterStatus, setHolidayFilterStatus] = useState("semua");
   const [editingHolidayIndex, setEditingHolidayIndex] = useState(null);
+  const [holidayToDelete, setHolidayToDelete] = useState(null);
 
   const todayISO = () => new Date().toISOString().slice(0, 10);
 
@@ -693,17 +693,7 @@ export default function Pengaturan() {
       danger: true,
     });
     if (!confirmed) return;
-    try {
-      const idx = holidays.indexOf(holiday);
-      const next = holidays.filter((_, i) => i !== idx);
-      await api.put("/settings", { national_holidays: next });
-      await loadSettings();
-    } catch (err) {
-      await alert(getErrorMessage(err, "Gagal menghapus hari libur."), {
-        title: "Gagal Menghapus",
-        danger: true,
-      });
-    }
+    setHolidayToDelete(holiday);
   };
 
   const handlePrintQr = () => {
@@ -1297,6 +1287,23 @@ export default function Pengaturan() {
           dayLabel="Sabtu (Piket)"
           onClose={close}
           onSaved={saved}
+        />
+      )}
+      {holidayToDelete && (
+        <AdminPasswordModal
+          message="Masukkan password admin untuk menghapus hari libur."
+          confirmLabel="Hapus"
+          onCancel={() => setHolidayToDelete(null)}
+          onAuthorized={async (adminPassword) => {
+            const idx = holidays.indexOf(holidayToDelete);
+            const next = holidays.filter((_, i) => i !== idx);
+            await api.put("/settings", {
+              national_holidays: next,
+              adminPassword,
+            });
+            setHolidayToDelete(null);
+            await loadSettings();
+          }}
         />
       )}
     </div>

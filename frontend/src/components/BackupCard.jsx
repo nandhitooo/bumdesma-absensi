@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import api, { getErrorMessage } from "../lib/api";
 import { useAuth } from "../context/useAuth";
 import { useModal } from "../context/useModal";
+import AdminPasswordModal from "./AdminPasswordModal";
 
 const TABLE_LABELS = {
   admin_accounts: "Akun Admin/Pimpinan",
@@ -35,7 +36,7 @@ export default function BackupCard() {
   // Restore: file terpilih + teks konfirmasi (harus persis "RESTORE").
   const [restoreFile, setRestoreFile] = useState(null);
   const [restoreConfirm, setRestoreConfirm] = useState("");
-  const [restoring, setRestoring] = useState(false);
+  const [askPassword, setAskPassword] = useState(false);
   const fileInputRef = useRef(null);
 
   const loadStats = useCallback(async () => {
@@ -92,40 +93,36 @@ export default function BackupCard() {
       return;
     }
 
-    setRestoring(true);
-    try {
-      const fd = new FormData();
-      fd.append("file", restoreFile);
-      fd.append("confirm", restoreConfirm.trim().toUpperCase());
-      const res = await api.post("/backup/restore", fd, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      // Tabel yang tidak ada di file backup tidak ikut di-restore. Tampilkan
-      // supaya file lama (mis. tanpa `piket_swaps`) tidak lewat tanpa disadari.
-      const missingTables = res.data?.data?.missing_tables || [];
-      if (missingTables.length > 0) {
-        await alert(
-          `Restore berhasil, namun file backup tidak memuat ${missingTables.length} tabel: ` +
-            `${missingTables.join(", ")}. Tabel tersebut tidak ikut dipulihkan - ` +
-            "unduh ulang backup dari versi terbaru agar seluruh data tercakup.",
-          { title: "Restore Sebagian", danger: true },
-        );
-      } else {
-        await alert(
-          res.data.message || "Restore data berhasil.",
-          { title: "Restore Berhasil" },
-        );
-      }
-      clearRestoreForm();
-      await loadStats();
-    } catch (err) {
-      await alert(getErrorMessage(err, "Gagal melakukan restore data."), {
-        title: "Gagal Restore",
-        danger: true,
-      });
-    } finally {
-      setRestoring(false);
+    setAskPassword(true);
+  };
+
+  const handleAuthorizedRestore = async (adminPassword) => {
+    const fd = new FormData();
+    fd.append("file", restoreFile);
+    fd.append("confirm", restoreConfirm.trim().toUpperCase());
+    fd.append("adminPassword", adminPassword);
+    const res = await api.post("/backup/restore", fd, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    setAskPassword(false);
+    // Tabel yang tidak ada di file backup tidak ikut di-restore. Tampilkan
+    // supaya file lama (mis. tanpa `piket_swaps`) tidak lewat tanpa disadari.
+    const missingTables = res.data?.data?.missing_tables || [];
+    if (missingTables.length > 0) {
+      await alert(
+        `Restore berhasil, namun file backup tidak memuat ${missingTables.length} tabel: ` +
+          `${missingTables.join(", ")}. Tabel tersebut tidak ikut dipulihkan - ` +
+          "unduh ulang backup dari versi terbaru agar seluruh data tercakup.",
+        { title: "Restore Sebagian", danger: true },
+      );
+    } else {
+      await alert(
+        res.data.message || "Restore data berhasil.",
+        { title: "Restore Berhasil" },
+      );
     }
+    clearRestoreForm();
+    await loadStats();
   };
 
   const handleDownload = async () => {
@@ -251,18 +248,18 @@ export default function BackupCard() {
             value={restoreConfirm}
             onChange={(e) => setRestoreConfirm(e.target.value)}
             placeholder='Ketik "RESTORE" untuk konfirmasi'
-            disabled={!restoreFile || restoring}
+            disabled={!restoreFile || askPassword}
             className="px-3 py-2 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none focus:ring-2 focus:ring-red-300 disabled:opacity-60 lg:w-64"
           />
           <button
             onClick={handleRestore}
-            disabled={!restoreFile || restoring}
+            disabled={!restoreFile || askPassword}
             className="px-4 py-2 rounded-xl text-white font-bold text-xs bg-red-500 hover:bg-red-600 disabled:opacity-50 flex items-center gap-2"
           >
             <i className="fa-solid fa-rotate-left"></i>
-            {restoring ? "Memulihkan..." : "Restore Sekarang"}
+            {askPassword ? "Menunggu Konfirmasi..." : "Restore Sekarang"}
           </button>
-          {restoreFile && !restoring && (
+          {restoreFile && !askPassword && (
             <button
               onClick={clearRestoreForm}
               className="text-xs font-bold text-gray-400 hover:text-gray-600"
@@ -278,6 +275,14 @@ export default function BackupCard() {
           </p>
         )}
       </div>
+      {askPassword && (
+        <AdminPasswordModal
+          message="Masukkan password admin untuk melakukan restore data. Seluruh data yang ada sekarang akan dihapus dan diganti isi file backup."
+          confirmLabel="Restore Sekarang"
+          onCancel={() => setAskPassword(false)}
+          onAuthorized={handleAuthorizedRestore}
+        />
+      )}
     </div>
   );
 }

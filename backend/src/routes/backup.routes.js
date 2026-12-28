@@ -2,6 +2,7 @@ const router = require('express').Router();
 const asyncHandler = require('../middlewares/asyncHandler');
 const { authenticate, authorize } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../utils/constants');
+const { requireAdminPassword } = require('../middlewares/adminPassword.middleware');
 const multer = require('multer');
 const ctrl = require('../controllers/backup.controller');
 
@@ -16,9 +17,12 @@ const uploadBackup = multer({
 router.use(authenticate, authorize(ROLES.ADMIN));
 router.get('/export', asyncHandler(ctrl.exportBackup));
 router.get('/stats', asyncHandler(ctrl.backupStats));
+// Password admin divalidasi SETELAH multer membaca field multipart
+// (`adminPassword`) supaya nilainya sudah ada di req.body.
 router.post(
   '/restore',
   uploadBackup.single('file'),
+  requireAdminPassword,
   asyncHandler(ctrl.restoreBackup),
 );
 

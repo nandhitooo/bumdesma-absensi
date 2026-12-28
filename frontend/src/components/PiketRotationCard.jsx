@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api, { getErrorMessage } from "../lib/api";
 import { useModal } from "../context/useModal";
+import AdminPasswordModal from "./AdminPasswordModal";
 import SaturdayPicker from "./SaturdayPicker";
 
 // Sabtu terdekat (hari ini kalau kebetulan Sabtu). Dipakai sebagai tampilan
@@ -34,6 +35,8 @@ export default function PiketRotationCard({ canEdit = false }) {
   const [savingConfig, setSavingConfig] = useState(false);
   const [savingMembers, setSavingMembers] = useState(false);
   const [generating, setGenerating] = useState(false);
+  // Aksi yang menunggu konfirmasi password admin: "config" | "members" | "generate".
+  const [passwordAction, setPasswordAction] = useState(null);
 
   const [form, setForm] = useState({ enabled: false, start: "", perSabtu: 1, weeksAhead: 4 });
   const [draftMembers, setDraftMembers] = useState([]);
@@ -107,47 +110,14 @@ export default function PiketRotationCard({ canEdit = false }) {
 
   const removeMember = (id) => setDraftMembers(draftMembers.filter((m) => m.id !== id));
 
-  const handleSaveConfig = async () => {
+  const handleSaveConfig = () => {
     if (savingConfig) return;
-    setSavingConfig(true);
-    try {
-      await api.put("/piket/rotation", {
-        enabled: form.enabled,
-        start: form.start || "",
-        perSabtu: Number(form.perSabtu),
-        weeksAhead: Number(form.weeksAhead),
-      });
-      await loadData();
-      await alert("Pengaturan giliran piket disimpan.", { title: "Berhasil" });
-    } catch (err) {
-      await alert(getErrorMessage(err, "Gagal menyimpan pengaturan giliran."), {
-        title: "Gagal Menyimpan",
-        danger: true,
-      });
-    } finally {
-      setSavingConfig(false);
-    }
+    setPasswordAction("config");
   };
 
-  const handleSaveMembers = async () => {
+  const handleSaveMembers = () => {
     if (savingMembers) return;
-    setSavingMembers(true);
-    try {
-      await api.put("/piket/rotation/members", {
-        userIds: draftMembers.map((m) => m.id),
-      });
-      await loadData();
-      await alert(`${draftMembers.length} pegawai tersimpan di daftar giliran.`, {
-        title: "Berhasil",
-      });
-    } catch (err) {
-      await alert(getErrorMessage(err, "Gagal menyimpan daftar giliran."), {
-        title: "Gagal Menyimpan",
-        danger: true,
-      });
-    } finally {
-      setSavingMembers(false);
-    }
+    setPasswordAction("members");
   };
 
   const handleGenerate = async () => {
@@ -159,20 +129,59 @@ export default function PiketRotationCard({ canEdit = false }) {
       { title: "Generate Jadwal Giliran", confirmLabel: "Generate" },
     );
     if (!confirmed) return;
-    setGenerating(true);
-    try {
-      const res = await api.post("/piket/rotation/generate", {});
-      await loadData();
-      await alert(res.data.message || "Jadwal giliran dibuat.", {
-        title: "Berhasil",
-      });
-    } catch (err) {
-      await alert(getErrorMessage(err, "Gagal membuat jadwal giliran."), {
-        title: "Gagal Generate",
-        danger: true,
-      });
-    } finally {
-      setGenerating(false);
+    setPasswordAction("generate");
+  };
+
+  // Dijalankan AdminPasswordModal setelah password admin diisi. Error
+  // dilempar ke modal supaya pesannya tampil di dalam modal.
+  const handleAuthorized = async (adminPassword) => {
+    if (passwordAction === "config") {
+      setSavingConfig(true);
+      try {
+        await api.put("/piket/rotation", {
+          enabled: form.enabled,
+          start: form.start || "",
+          perSabtu: Number(form.perSabtu),
+          weeksAhead: Number(form.weeksAhead),
+          adminPassword,
+        });
+        await loadData();
+        setPasswordAction(null);
+        await alert("Pengaturan giliran piket disimpan.", { title: "Berhasil" });
+      } finally {
+        setSavingConfig(false);
+      }
+      return;
+    }
+    if (passwordAction === "members") {
+      setSavingMembers(true);
+      try {
+        await api.put("/piket/rotation/members", {
+          userIds: draftMembers.map((m) => m.id),
+          adminPassword,
+        });
+        await loadData();
+        setPasswordAction(null);
+        await alert(`${draftMembers.length} pegawai tersimpan di daftar giliran.`, {
+          title: "Berhasil",
+        });
+      } finally {
+        setSavingMembers(false);
+      }
+      return;
+    }
+    if (passwordAction === "generate") {
+      setGenerating(true);
+      try {
+        const res = await api.post("/piket/rotation/generate", { adminPassword });
+        await loadData();
+        setPasswordAction(null);
+        await alert(res.data.message || "Jadwal giliran dibuat.", {
+          title: "Berhasil",
+        });
+      } finally {
+        setGenerating(false);
+      }
     }
   };
 
@@ -426,6 +435,21 @@ export default function PiketRotationCard({ canEdit = false }) {
           </div>
         )}
       </div>
+
+      {passwordAction && (
+        <AdminPasswordModal
+          message={
+            passwordAction === "generate"
+              ? "Masukkan password admin untuk membuat jadwal giliran piket."
+              : passwordAction === "members"
+                ? "Masukkan password admin untuk menyimpan daftar giliran piket."
+                : "Masukkan password admin untuk menyimpan pengaturan giliran piket."
+          }
+          confirmLabel={passwordAction === "generate" ? "Generate" : "Simpan"}
+          onCancel={() => setPasswordAction(null)}
+          onAuthorized={handleAuthorized}
+        />
+      )}
     </div>
   );
 }

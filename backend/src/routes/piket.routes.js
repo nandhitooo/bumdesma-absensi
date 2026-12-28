@@ -2,6 +2,7 @@ const router = require('express').Router();
 const asyncHandler = require('../middlewares/asyncHandler');
 const { authenticate, authorize } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../utils/constants');
+const { requireAdminPassword } = require('../middlewares/adminPassword.middleware');
 const ctrl = require('../controllers/piket.controller');
 const swapCtrl = require('../controllers/piketSwap.controller');
 const rotationCtrl = require('../controllers/piketRotation.controller');
@@ -15,9 +16,9 @@ router.get('/me', authorize(ROLES.PEGAWAI), asyncHandler(ctrl.myPiket));
 // Sabtu. Rute statis /rotation didaftarkan sebelum /:id agar tidak tertangkap
 // sebagai id jadwal.
 router.get('/rotation', authorize(ROLES.ADMIN, ROLES.PIMPINAN), asyncHandler(rotationCtrl.getRotation));
-router.put('/rotation', authorize(ROLES.ADMIN), asyncHandler(rotationCtrl.updateRotation));
-router.put('/rotation/members', authorize(ROLES.ADMIN), asyncHandler(rotationCtrl.replaceMembers));
-router.post('/rotation/generate', authorize(ROLES.ADMIN), asyncHandler(rotationCtrl.generateRotation));
+router.put('/rotation', authorize(ROLES.ADMIN), requireAdminPassword, asyncHandler(rotationCtrl.updateRotation));
+router.put('/rotation/members', authorize(ROLES.ADMIN), requireAdminPassword, asyncHandler(rotationCtrl.replaceMembers));
+router.post('/rotation/generate', authorize(ROLES.ADMIN), requireAdminPassword, asyncHandler(rotationCtrl.generateRotation));
 
 // Tukar jadwal piket (admin-mediated, tanpa pengajuan dari app mobile).
 // Rute /swaps didaftarkan sebelum /:id agar tidak tertangkap sebagai id.
