@@ -15,8 +15,8 @@ const Pengaturan = lazy(() => import("./pages/Pengaturan"));
 
 function PageFallback() {
   return (
-    <div className="flex-1 flex items-center justify-center bg-gray-100 min-h-screen">
-      <span className="text-sm font-semibold text-gray-500">
+    <div className="flex-1 flex items-center justify-center bg-background min-h-screen">
+      <span className="text-sm font-medium text-text-2">
         Memuat halaman...
       </span>
     </div>
@@ -73,15 +73,18 @@ export default function App() {
       />
 
       <div className="flex-1 overflow-y-auto">
-        <div className="md:hidden sticky top-0 z-20 bg-white border-b border-gray-200">
-          <div className="flex items-center justify-between px-4 py-3">
+        <div className="md:hidden sticky top-0 z-20 bg-surface border-b border-border">
+          <div className="flex items-center justify-between px-4 py-2.5">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="p-2 rounded-xl bg-gray-100 text-gray-700 shadow-sm"
+              className="p-2 rounded-control bg-background text-text hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              aria-label="Buka menu"
             >
               <i className="fa-solid fa-bars"></i>
             </button>
-            <span className="text-lg font-bold text-green-700">BUMDESMA</span>
+            <span className="text-xl font-semibold text-primary">
+              BUMDESMA
+            </span>
           </div>
         </div>
         <Suspense fallback={<PageFallback />}>{renderPage()}</Suspense>

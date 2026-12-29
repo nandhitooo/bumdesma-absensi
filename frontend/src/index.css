@@ -2,12 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  box-sizing: border-box;
-}
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 
-body {
-  font-family: 'Nunito', sans-serif;
-  background-color: #f0f0f0;
-  margin: 0;
+  body {
+    font-family: "Public Sans", sans-serif;
+    background-color: #f6f8f7;
+    color: #0d2420;
+    margin: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0f3d36;
+    outline-offset: 2px;
+  }
 }

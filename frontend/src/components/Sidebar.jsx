@@ -67,9 +67,16 @@ export default function Sidebar({ activePage, setPage, open, setOpen }) {
     }
   };
 
+  const itemClass = (active) =>
+    `relative flex items-center gap-2.5 px-3 py-2.5 rounded-control text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
+      active
+        ? "bg-white/10 text-white"
+        : "text-white/70 hover:bg-white/5 hover:text-white"
+    }`;
+
   return (
     <div
-      className={`fixed inset-y-0 left-0 z-30 w-64 min-h-screen transform bg-[#1a7a1a] transition-transform duration-200 md:relative md:translate-x-0 md:w-44 ${
+      className={`fixed inset-y-0 left-0 z-30 w-64 min-h-screen transform bg-primary transition-transform duration-200 md:relative md:translate-x-0 md:w-44 ${
         open ? "translate-x-0" : "-translate-x-full"
       }`}
     >
@@ -82,13 +89,13 @@ export default function Sidebar({ activePage, setPage, open, setOpen }) {
             onError={(e) => {
               e.target.style.display = "none";
               e.target.parentNode.innerHTML =
-                '<i class="fa-solid fa-leaf text-green-700 text-2xl"></i>';
+                '<i class="fa-solid fa-leaf text-primary-soft text-2xl"></i>';
             }}
           />
         </div>
       </div>
 
-      <nav className="flex flex-col mt-2 px-2 gap-1">
+      <nav className="flex flex-col mt-2 px-2 gap-0.5">
         {visibleItems.map((item) => (
           <button
             key={item.page}
@@ -96,24 +103,29 @@ export default function Sidebar({ activePage, setPage, open, setOpen }) {
               setPage(item.page);
               setOpen?.(false);
             }}
-            className={`flex items-center gap-2 px-3 py-2.5 rounded-lg text-left text-sm font-bold transition-all duration-150 ${
-              activePage === item.page
-                ? "bg-white text-green-700"
-                : "text-white hover:bg-green-700"
-            }`}
+            className={itemClass(activePage === item.page)}
+            aria-current={activePage === item.page ? "page" : undefined}
           >
-            <i className={`fa-solid ${item.icon} w-4`}></i>
+            {activePage === item.page && (
+              <span
+                className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-white"
+                aria-hidden="true"
+              />
+            )}
+            <i className={`fa-solid ${item.icon} w-4 text-center`}></i>
             {item.label}
           </button>
         ))}
 
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-left text-sm font-bold text-white hover:bg-green-700 transition-all mt-2"
-        >
-          <i className="fa-solid fa-right-from-bracket w-4"></i>
-          Log Out
-        </button>
+        <div className="mt-2 pt-2 border-t border-white/10">
+          <button
+            onClick={handleLogout}
+            className={`${itemClass(false)} w-full`}
+          >
+            <i className="fa-solid fa-right-from-bracket w-4 text-center"></i>
+            Log Out
+          </button>
+        </div>
       </nav>
     </div>
   );
