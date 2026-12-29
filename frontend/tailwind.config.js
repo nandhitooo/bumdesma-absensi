@@ -23,13 +23,6 @@ export default {
         warning: "#B45309",
         danger: "#B91C1C",
         info: "#1D4ED8",
-        // Token lama, dipertahankan sampai halaman lain selesai dimigrasi.
-        green: {
-          primary: "#1a7a1a",
-          dark: "#155a15",
-          light: "#2ea62e",
-          sidebar: "#1c8a1c",
-        },
       },
       fontFamily: {
         sans: ['"Public Sans"', "sans-serif"],

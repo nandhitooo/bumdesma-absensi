@@ -1,18 +1,13 @@
 import { useEffect, useState } from "react";
 import Topbar from "../components/Topbar";
+import Panel from "../components/Panel";
+import Table from "../components/Table";
+import Button from "../components/Button";
 import api, { getErrorMessage } from "../lib/api";
 import { useModal } from "../context/useModal";
 
 // Batas maksimum `limit` yang diizinkan backend (lihat pagination.js).
 const ATTENDANCE_LIMIT = 100;
-
-const STATUS_LABEL = {
-  tepat_waktu: "Tepat waktu",
-  terlambat: "Terlambat",
-  alpa: "Alpa",
-  izin_cuti: "Izin/Cuti",
-  lembur: "Lembur",
-};
 
 // Tanggal lokal (bukan UTC) supaya sebelum 07.00 WIB tidak mundur ke hari kemarin.
 function formatLocalDate(date) {
@@ -35,20 +30,6 @@ function formatTanggalIndonesia(date) {
 function formatJam(dateStr) {
   if (!dateStr) return "-";
   return new Date(dateStr).toTimeString().slice(0, 5);
-}
-
-function statusLabel(status) {
-  if (!status) return "Belum absen";
-  return STATUS_LABEL[status] || status;
-}
-
-function statusBadgeClass(status) {
-  if (status === "tepat_waktu" || status === "lembur") {
-    return "bg-green-50 text-green-primary";
-  }
-  if (status === "terlambat") return "bg-amber-50 text-amber-700";
-  if (status === "izin_cuti") return "bg-blue-50 text-blue-600";
-  return "bg-gray-100 text-gray-500";
 }
 
 function toCount(value) {
@@ -100,31 +81,33 @@ export default function Dashboard() {
   }, []);
 
   return (
-    <div className="flex-1 flex flex-col bg-gray-100 min-h-screen min-w-0">
+    <div className="flex-1 flex flex-col bg-background min-h-screen min-w-0">
       <Topbar title="Dashboard" />
-      <div className="p-4 md:p-6 flex flex-col gap-5 min-w-0">
-        <p className="text-sm md:text-base font-bold text-gray-600">
-          {tanggalLabel}
-        </p>
+      <div className="p-4 md:p-6 flex flex-col gap-4 md:gap-5 min-w-0">
+        <p className="text-sm text-text-2">{tanggalLabel}</p>
 
         {loading ? (
           <DashboardSkeleton />
         ) : !summary ? (
-          <div className="bg-white border border-gray-200 rounded-xl p-6 text-center">
-            <p className="text-sm font-semibold text-gray-500">
-              {loadError
-                ? "Gagal memuat data dashboard. Silakan coba lagi."
-                : "Data dashboard belum tersedia."}
-            </p>
-            {loadError && (
-              <button
-                onClick={load}
-                className="mt-3 px-4 py-2 rounded-xl border border-gray-200 text-sm font-bold text-gray-700 hover:bg-gray-50 transition-all"
-              >
-                Coba lagi
-              </button>
-            )}
-          </div>
+          <Panel>
+            <div className="py-2 text-center">
+              <p className="text-sm text-text-2">
+                {loadError
+                  ? "Gagal memuat data dashboard. Silakan coba lagi."
+                  : "Data dashboard belum tersedia."}
+              </p>
+              {loadError && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="mt-3"
+                  onClick={load}
+                >
+                  Coba lagi
+                </Button>
+              )}
+            </div>
+          </Panel>
         ) : (
           <DashboardContent
             summary={summary}
@@ -145,7 +128,7 @@ function DashboardContent({ summary, activities, totalAbsensi }) {
   const lembur = toCount(summary.lembur);
   const belumAbsen = toCount(summary.belumAbsen);
 
-  // "hadir" sudah termasuk yang terlambat; jepit agar tidak negatif.
+  // Backend: "hadir" = record dengan jam_masuk, termasuk yang terlambat.
   const tepatWaktu = Math.max(hadir - terlambat, 0);
 
   const segments = [
@@ -153,58 +136,105 @@ function DashboardContent({ summary, activities, totalAbsensi }) {
       key: "tepat_waktu",
       label: "Tepat waktu",
       value: tepatWaktu,
-      barClass: "bg-green-primary",
-      dotClass: "bg-green-primary",
+      barClass: "bg-success",
     },
     {
       key: "terlambat",
       label: "Terlambat",
       value: terlambat,
-      barClass: "bg-amber-400",
-      dotClass: "bg-amber-400",
+      barClass: "bg-warning",
     },
     {
       key: "izin_cuti",
       label: "Izin/Cuti",
       value: izinCuti,
-      barClass: "bg-blue-400",
-      dotClass: "bg-blue-400",
+      barClass: "bg-info",
     },
     {
       key: "belum_absen",
       label: "Belum absen",
       value: belumAbsen,
-      barClass: "bg-gray-300",
-      dotClass: "bg-gray-300",
+      barClass: "bg-text-2/25",
     },
   ];
 
   const totalSegmen = segments.reduce((sum, s) => sum + s.value, 0);
-  // Pembagi aman: tidak pernah nol, dan tidak melebihi 100% saat data janggal.
+  // Pembagi aman: tidak pernah nol, dan total segmen tidak melebihi 100%.
   const basis = Math.max(totalPegawai, totalSegmen);
   const barLabel = segments
     .map((s) => `${s.label} ${s.value}`)
     .join(", ");
 
+  const details = [
+    {
+      key: "terlambat",
+      label: "Terlambat",
+      value: terlambat,
+      dotClass: "bg-warning",
+    },
+    {
+      key: "belum_absen",
+      label: "Belum absen",
+      value: belumAbsen,
+      dotClass: "bg-text-2",
+    },
+    {
+      key: "izin_cuti",
+      label: "Izin/Cuti",
+      value: izinCuti,
+      dotClass: "bg-info",
+    },
+    {
+      key: "lembur",
+      label: "Lembur",
+      value: lembur,
+      dotClass: "bg-primary",
+    },
+  ];
+
+  const columns = [
+    {
+      key: "nama",
+      header: "Nama",
+      mobile: "primary",
+      render: (row) => (
+        <span className="font-medium text-text break-words">
+          {row.user?.name || "-"}
+        </span>
+      ),
+    },
+    {
+      key: "masuk",
+      header: "Masuk",
+      render: (row) => formatJam(row.jam_masuk),
+      className: "tabular-nums whitespace-nowrap",
+      headerClassName: "w-28 sm:w-36",
+    },
+    {
+      key: "pulang",
+      header: "Pulang",
+      render: (row) => formatJam(row.jam_pulang),
+      className: "tabular-nums whitespace-nowrap",
+      headerClassName: "w-28 sm:w-36",
+    },
+  ];
+
   return (
     <>
-      <section className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 min-w-0">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-gray-400">
-          Kehadiran hari ini
-        </p>
-        <h2 className="mt-1.5 text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight tracking-tight text-gray-800">
-          <span className="text-green-primary tabular-nums">{hadir}</span> dari{" "}
+      <Panel title="Kehadiran hari ini">
+        <p className="text-xl sm:text-display font-semibold text-text">
+          <span className="tabular-nums">{hadir}</span> dari{" "}
           <span className="tabular-nums">{totalPegawai}</span> pegawai sudah
           hadir
-        </h2>
+        </p>
         {totalPegawai === 0 && (
-          <p className="mt-1 text-sm font-semibold text-gray-500">
+          <p className="mt-1 text-sm text-text-2">
             Belum ada pegawai aktif yang terdaftar.
           </p>
         )}
 
         <div
-          className="mt-5 flex h-3 w-full overflow-hidden rounded-xl bg-gray-100"
+          className="mt-4 flex h-2 w-full overflow-hidden rounded-control bg-border"
           role="img"
           aria-label={`Proporsi kehadiran: ${barLabel}`}
         >
@@ -220,104 +250,36 @@ function DashboardContent({ summary, activities, totalAbsensi }) {
             )}
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
-          {segments.map((s) => (
-            <div key={s.key} className="flex items-center gap-1.5">
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+          {details.map((item) => (
+            <div key={item.key} className="flex items-center gap-1.5">
               <span
-                className={`h-2 w-2 shrink-0 rounded-sm ${s.dotClass}`}
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${item.dotClass}`}
                 aria-hidden="true"
               />
-              <span className="text-sm font-semibold text-gray-600">
-                {s.label}
-              </span>
-              <span className="text-sm font-extrabold text-gray-800 tabular-nums">
-                {s.value}
+              <span className="text-sm text-text-2">{item.label}</span>
+              <span className="text-sm font-semibold text-text tabular-nums">
+                {item.value}
               </span>
             </div>
           ))}
         </div>
+      </Panel>
 
-        <p className="mt-4 pt-3 border-t border-gray-100 text-xs font-semibold text-gray-500">
-          Lembur:{" "}
-          <span className="font-extrabold text-gray-700 tabular-nums">
-            {lembur}
-          </span>{" "}
-          pegawai
-        </p>
-      </section>
-
-      <section className="bg-white border border-gray-200 rounded-xl overflow-hidden min-w-0">
-        <div className="px-4 sm:px-5 py-4 border-b border-gray-100">
-          <h2 className="text-base sm:text-lg font-extrabold text-gray-800">
-            Absensi hari ini
-          </h2>
-        </div>
-
-        {activities.length === 0 ? (
-          <p className="px-4 sm:px-5 py-8 text-center text-sm font-semibold text-gray-500">
-            Belum ada absensi yang tercatat hari ini.
+      <Panel title="Aktivitas absensi" bodyClassName="">
+        <Table
+          columns={columns}
+          rows={activities}
+          rowKey={(row) => row.id}
+          empty="Belum ada absensi yang tercatat hari ini."
+          cardBreakpoint="sm"
+        />
+        {totalAbsensi > activities.length && (
+          <p className="px-4 sm:px-5 py-3 border-t border-border text-xs text-text-2 tabular-nums">
+            Menampilkan {activities.length} dari {totalAbsensi} absensi hari ini.
           </p>
-        ) : (
-          <>
-            <table className="w-full table-fixed">
-              <colgroup>
-                <col />
-                <col className="w-[68px] sm:w-[130px]" />
-                <col className="w-[68px] sm:w-[130px]" />
-                <col className="w-[98px] sm:w-[170px]" />
-              </colgroup>
-              <thead>
-                <tr className="border-b border-gray-100">
-                  <th className="text-left px-2 sm:px-5 py-3 sm:py-4 text-xs sm:text-sm font-extrabold text-gray-700">
-                    Nama
-                  </th>
-                  <th className="text-left px-2 sm:px-5 py-3 sm:py-4 text-xs sm:text-sm font-extrabold text-gray-700">
-                    Jam masuk
-                  </th>
-                  <th className="text-left px-2 sm:px-5 py-3 sm:py-4 text-xs sm:text-sm font-extrabold text-gray-700">
-                    Jam pulang
-                  </th>
-                  <th className="text-left px-2 sm:px-5 py-3 sm:py-4 text-xs sm:text-sm font-extrabold text-gray-700">
-                    Status
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {activities.map((a, i) => (
-                  <tr
-                    key={a.id}
-                    className={i % 2 === 0 ? "bg-gray-50" : "bg-white"}
-                  >
-                    <td className="px-2 sm:px-5 py-3 text-sm sm:text-base font-extrabold text-gray-800 break-words">
-                      {a.user?.name || "-"}
-                    </td>
-                    <td className="px-2 sm:px-5 py-3 text-xs sm:text-sm font-extrabold text-gray-800 tabular-nums whitespace-nowrap">
-                      {formatJam(a.jam_masuk)}
-                    </td>
-                    <td className="px-2 sm:px-5 py-3 text-xs sm:text-sm font-extrabold text-gray-800 tabular-nums whitespace-nowrap">
-                      {formatJam(a.jam_pulang)}
-                    </td>
-                    <td className="px-2 sm:px-5 py-3">
-                      <span
-                        className={`inline-block px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap ${statusBadgeClass(a.status)}`}
-                      >
-                        {statusLabel(a.status)}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            {totalAbsensi > activities.length && (
-              <p className="px-4 sm:px-5 py-3 border-t border-gray-100 text-xs font-semibold text-gray-500 tabular-nums">
-                Menampilkan {activities.length} dari {totalAbsensi} absensi hari
-                ini.
-              </p>
-            )}
-          </>
         )}
-      </section>
+      </Panel>
     </>
   );
 }
@@ -325,36 +287,38 @@ function DashboardContent({ summary, activities, totalAbsensi }) {
 function DashboardSkeleton() {
   return (
     <div
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4 md:gap-5"
       aria-busy="true"
       aria-label="Memuat data dashboard"
     >
-      <div className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 flex flex-col gap-4">
-        <div className="h-3 w-32 rounded bg-gray-200 animate-pulse" />
-        <div className="h-8 w-full max-w-md rounded-lg bg-gray-200 animate-pulse" />
-        <div className="h-3 w-full rounded-xl bg-gray-200 animate-pulse" />
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          {[0, 1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="h-4 w-24 rounded bg-gray-200 animate-pulse"
-            />
-          ))}
+      <div className="bg-surface border border-border rounded-panel">
+        <div className="px-4 sm:px-5 py-3 border-b border-border">
+          <div className="h-4 w-32 rounded bg-border animate-pulse" />
         </div>
-        <div className="h-3 w-28 rounded bg-gray-200 animate-pulse" />
+        <div className="p-4 sm:p-5 flex flex-col gap-4">
+          <div className="h-7 w-64 max-w-full rounded bg-border animate-pulse" />
+          <div className="h-2 w-full rounded-control bg-border animate-pulse" />
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-4 w-24 rounded bg-border animate-pulse"
+              />
+            ))}
+          </div>
+        </div>
       </div>
 
-      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-        <div className="px-4 sm:px-5 py-4 border-b border-gray-100">
-          <div className="h-5 w-36 rounded bg-gray-200 animate-pulse" />
+      <div className="bg-surface border border-border rounded-panel">
+        <div className="px-4 sm:px-5 py-3 border-b border-border">
+          <div className="h-4 w-36 rounded bg-border animate-pulse" />
         </div>
         <div className="p-4 sm:p-5 flex flex-col gap-3">
-          {[0, 1, 2, 3, 4].map((i) => (
+          {[0, 1, 2, 3].map((i) => (
             <div key={i} className="flex items-center gap-4">
-              <div className="h-4 flex-1 rounded bg-gray-200 animate-pulse" />
-              <div className="h-4 w-10 rounded bg-gray-200 animate-pulse" />
-              <div className="h-4 w-10 rounded bg-gray-200 animate-pulse" />
-              <div className="h-5 w-16 sm:w-24 rounded-lg bg-gray-200 animate-pulse" />
+              <div className="h-4 flex-1 rounded bg-border animate-pulse" />
+              <div className="h-4 w-12 rounded bg-border animate-pulse" />
+              <div className="h-4 w-12 rounded bg-border animate-pulse" />
             </div>
           ))}
         </div>
