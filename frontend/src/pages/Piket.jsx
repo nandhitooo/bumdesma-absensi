@@ -3,6 +3,10 @@ import Topbar from "../components/Topbar";
 import SaturdayPicker from "../components/SaturdayPicker";
 import Pagination from "../components/Pagination";
 import PiketRotationCard from "../components/PiketRotationCard";
+import Button from "../components/Button";
+import Panel from "../components/Panel";
+import Table from "../components/Table";
+import StatusBadge from "../components/StatusBadge";
 import api, { getErrorMessage } from "../lib/api";
 import { useAuth } from "../context/useAuth";
 import { useModal } from "../context/useModal";
@@ -267,57 +271,66 @@ export default function Piket() {
     const swap = activeSwapFor(p.id);
     if (!swap) {
       return (
-        <button
-          onClick={() => openSwap(p)}
-          className="px-3 py-1 rounded-lg text-xs font-bold text-white bg-amber-500 hover:bg-amber-600 transition-all inline-flex items-center gap-1.5"
-        >
-          <i className="fa-solid fa-right-left"></i> tukar
-        </button>
+        <Button variant="row" size="xs" onClick={() => openSwap(p)}>
+          <i
+            className="fa-solid fa-right-left text-[11px]"
+            aria-hidden="true"
+          ></i>
+          Tukar
+        </Button>
       );
     }
     const namaPengganti = swap.replacement?.name ?? "pengganti";
     const busy = swapBusyId === swap.id;
     return (
-      <div className="flex items-center gap-2 justify-end flex-wrap">
-        <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-bold text-amber-700 bg-amber-100">
-          <i className="fa-solid fa-right-left"></i>
+      <div className="flex items-center gap-1.5 justify-end flex-wrap">
+        <StatusBadge tone="warning" dot={false}>
+          <i
+            className="fa-solid fa-right-left text-[11px]"
+            aria-hidden="true"
+          ></i>
           {swap.status === "menunggu_pengganti"
             ? `Tukar → ${namaPengganti} (menunggu kesediaan)`
             : `Tukar → ${namaPengganti} (menunggu Admin)`}
-        </span>
+        </StatusBadge>
         {swap.status === "menunggu_pengganti" ? (
-          <button
+          <Button
+            variant="secondary"
+            size="xs"
             onClick={() => handleMarkAgreed(swap.id)}
             disabled={busy}
-            className="px-3 py-1 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 transition-all"
           >
             {busy ? "..." : "B bersedia"}
-          </button>
+          </Button>
         ) : (
           <>
-            <button
+            <Button
+              variant="secondary"
+              size="xs"
               onClick={() => handleSwapDecision(swap.id, "approved")}
               disabled={busy}
-              className="px-3 py-1 rounded-lg text-xs font-bold text-white bg-green-600 hover:bg-green-700 disabled:opacity-60 transition-all"
             >
               Setujui
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="rowDanger"
+              size="xs"
               onClick={() => handleSwapDecision(swap.id, "rejected")}
               disabled={busy}
-              className="px-3 py-1 rounded-lg text-xs font-bold text-white bg-red-500 hover:bg-red-600 disabled:opacity-60 transition-all"
             >
               Tolak
-            </button>
+            </Button>
           </>
         )}
         <button
+          type="button"
           onClick={() => handleCancelSwap(swap.id)}
           disabled={busy}
           title="Batalkan permintaan tukar"
-          className="text-gray-400 hover:text-red-500 disabled:opacity-60"
+          aria-label="Batalkan permintaan tukar"
+          className="p-1 rounded-control text-muted hover:text-danger hover:bg-danger/10 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
-          <i className="fa-solid fa-circle-xmark"></i>
+          <i className="fa-solid fa-circle-xmark text-xs" aria-hidden="true"></i>
         </button>
       </div>
     );
@@ -388,27 +401,156 @@ export default function Piket() {
 
   const isEmpty = piket.length === 0 && draftPegawai.length === 0;
 
+  // Baris tabel/kartu: jadwal tersimpan + draft yang menunggu konfirmasi.
+  const rows = [
+    ...piket.map((p) => ({ ...p, type: "piket" })),
+    ...draftPegawai.map((d) => ({
+      type: "draft",
+      draftId: d.id,
+      user: d,
+      tanggal,
+    })),
+  ];
+
+  const renderStatusBadge = (row) =>
+    row.type === "draft" ? (
+      <StatusBadge tone="warning">Menunggu konfirmasi</StatusBadge>
+    ) : (
+      <StatusBadge tone="success">Terkonfirmasi</StatusBadge>
+    );
+
+  const columns = [
+    {
+      key: "nama",
+      header: "Nama",
+      mobile: "primary",
+      render: (row) => (
+        <span className="font-medium text-text break-words">
+          {row.user?.name}
+        </span>
+      ),
+    },
+    {
+      key: "tanggal",
+      header: "Tanggal",
+      render: (row) => (
+        <span className="text-text-2 tabular-nums whitespace-nowrap">
+          {row.tanggal}
+        </span>
+      ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      mobile: "hidden",
+      className: "whitespace-nowrap",
+      render: renderStatusBadge,
+    },
+    ...(isAdmin
+      ? [
+          {
+            key: "aksi",
+            header: "",
+            mobile: "hidden",
+            className: "text-right whitespace-nowrap",
+            render: (row) =>
+              row.type === "draft" ? (
+                <Button
+                  variant="row"
+                  size="xs"
+                  onClick={() => removeDraftPegawai(row.draftId)}
+                >
+                  Batalkan
+                </Button>
+              ) : (
+                <div className="flex items-center gap-1 justify-end flex-wrap">
+                  {renderSwapActions(row)}
+                  <Button
+                    variant="rowDanger"
+                    size="xs"
+                    onClick={() => handleHapus(row.id)}
+                  >
+                    Hapus
+                  </Button>
+                </div>
+              ),
+          },
+        ]
+      : []),
+  ];
+
+  const renderMobileRow = (row) => (
+    <div className="flex flex-col gap-3">
+      <div className="min-w-0">
+        <div className="text-sm font-medium text-text break-words">
+          {row.user?.name}
+        </div>
+        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-text-2">
+          <i
+            className="fa-solid fa-calendar-days text-muted"
+            aria-hidden="true"
+          ></i>
+          <span className="tabular-nums">{row.tanggal}</span>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
+        {renderStatusBadge(row)}
+        {isAdmin && (
+          <div className="flex flex-wrap items-center justify-end gap-1.5 ml-auto">
+            {row.type === "draft" ? (
+              <Button
+                variant="row"
+                size="xs"
+                onClick={() => removeDraftPegawai(row.draftId)}
+              >
+                Batalkan
+              </Button>
+            ) : (
+              <>
+                {renderSwapActions(row)}
+                <Button
+                  variant="rowDanger"
+                  size="xs"
+                  onClick={() => handleHapus(row.id)}
+                >
+                  Hapus
+                </Button>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
   return (
-    <div className="flex-1 flex flex-col bg-gray-100 min-h-screen">
+    <div className="flex-1 flex flex-col bg-background min-h-screen min-w-0">
       <Topbar title="Piket" />
-      <div className="p-4 md:p-6">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-5">
-          <div className="w-full sm:w-auto">
-            <div className="text-sm font-bold text-gray-600 mb-1.5">
+      <div className="p-4 md:p-6 flex flex-col gap-4 md:gap-5 min-w-0">
+        <div className="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-4">
+          <div className="w-full xl:w-auto">
+            <div className="text-xs font-medium text-text-2 mb-1.5">
               Jadwal Piket (Sabtu)
             </div>
-            <SaturdayPicker value={tanggal} onChange={(v) => {
-              setTanggal(v);
-              setPage(1); // tanggal baru -> mulai dari halaman pertama
-              setDraftPegawai([]); // baris pending terikat tanggal, jangan dibawa
-            }} />
+            <SaturdayPicker
+              value={tanggal}
+              onChange={(v) => {
+                setTanggal(v);
+                setPage(1); // tanggal baru -> mulai dari halaman pertama
+                setDraftPegawai([]); // baris pending terikat tanggal, jangan dibawa
+              }}
+            />
           </div>
-          {/* sm:flex-wrap: sejak ada tombol "Atur Jadwal Bergilir" di samping
-              pencarian + Assign, baris ini bisa lebih lebar dari layar sempit. */}
-          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 w-full sm:w-auto">
+          {/* flex-wrap: tombol "Atur Jadwal Bergilir" di samping pencarian +
+              Assign bisa lebih lebar dari layar sempit. */}
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 w-full xl:w-auto">
             {/* Pencarian nama pegawai (server-side, debounce 400ms) */}
-            <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-2.5 shadow-sm w-full sm:w-64">
-              <i className="fa-solid fa-magnifying-glass text-gray-500 shrink-0"></i>
+            <div className="flex items-center gap-2 h-9 bg-surface border border-border rounded-control px-3 focus-within:border-primary w-full sm:w-64">
+              <i
+                className="fa-solid fa-magnifying-glass text-muted text-xs shrink-0"
+                aria-hidden="true"
+              ></i>
               <input
                 value={searchInput}
                 onChange={(e) => {
@@ -416,49 +558,52 @@ export default function Piket() {
                   setPage(1);
                 }}
                 placeholder="Cari nama pegawai..."
-                className="outline-none text-sm font-semibold text-gray-700 bg-transparent w-full min-w-0"
+                className="outline-none text-sm text-text placeholder:text-muted bg-transparent w-full min-w-0"
               />
               {searchInput && (
                 <button
+                  type="button"
                   onClick={() => {
                     setSearchInput("");
                     setPage(1);
                   }}
-                  className="text-gray-400 hover:text-gray-600 shrink-0"
+                  aria-label="Hapus pencarian"
+                  className="text-muted hover:text-text shrink-0 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <i className="fa-solid fa-circle-xmark"></i>
+                  <i
+                    className="fa-solid fa-circle-xmark"
+                    aria-hidden="true"
+                  ></i>
                 </button>
               )}
             </div>
 
             {(isAdmin || isPimpinan) && (
-              <button
+              <Button
+                variant="secondary"
                 onClick={() => setShowRotation((v) => !v)}
                 aria-expanded={showRotation}
                 aria-controls="piket-rotation-panel"
-                className={`px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 border transition-all w-full sm:w-fit ${
-                  showRotation
-                    ? "text-green-800 bg-green-50 border-green-300"
-                    : "text-gray-700 bg-white border-gray-200 hover:border-green-300"
-                }`}
+                className="w-full sm:w-auto"
               >
                 <i
                   className={`fa-solid ${
                     showRotation ? "fa-chevron-up" : "fa-arrows-rotate"
                   }`}
+                  aria-hidden="true"
                 ></i>
                 {showRotation ? "Tutup Jadwal Bergilir" : "Atur Jadwal Bergilir"}
-              </button>
+              </Button>
             )}
 
             {isAdmin && (
-              <button
+              <Button
                 onClick={openAssign}
-                className="px-5 py-2.5 rounded-xl text-white font-bold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-all w-full sm:w-fit"
-                style={{ backgroundColor: "#1a7a1a" }}
+                className="w-full sm:w-auto"
               >
-                <i className="fa-solid fa-user-plus"></i> Assign Piket
-              </button>
+                <i className="fa-solid fa-user-plus" aria-hidden="true"></i>
+                Assign Piket
+              </Button>
             )}
           </div>
         </div>
@@ -475,178 +620,38 @@ export default function Piket() {
         )}
 
         {loading ? (
-          <div className="bg-white rounded-2xl shadow-sm p-6 text-center text-sm font-semibold text-gray-500">
-            Memuat data...
-          </div>
-        ) : isEmpty ? (
-          <div className="bg-white rounded-2xl shadow-sm p-10 text-center">
-            <i
-              className={`fa-solid ${
-                search ? "fa-magnifying-glass" : "fa-broom"
-              } text-3xl text-gray-300 mb-2`}
-            ></i>
-            <p className="text-sm font-semibold text-gray-500">
-              {search
-                ? `Tidak ada jadwal piket untuk "${search}" pada tanggal ini.`
-                : "Belum ada jadwal piket pada tanggal ini."}
+          <Panel>
+            <p className="py-2 text-center text-sm text-text-2">
+              Memuat data...
             </p>
-          </div>
+          </Panel>
+        ) : isEmpty ? (
+          <Panel>
+            <div className="py-4 text-center">
+              <i
+                className={`fa-solid ${
+                  search ? "fa-magnifying-glass" : "fa-broom"
+                } text-2xl text-muted/60 mb-2`}
+                aria-hidden="true"
+              ></i>
+              <p className="text-sm text-text-2">
+                {search
+                  ? `Tidak ada jadwal piket untuk "${search}" pada tanggal ini.`
+                  : "Belum ada jadwal piket pada tanggal ini."}
+              </p>
+            </div>
+          </Panel>
         ) : (
-          <>
-            {/* Tampilan kartu - mobile & tablet */}
-            <div className="flex flex-col gap-3 lg:hidden">
-              {piket.map((p) => (
-                <div
-                  key={p.id}
-                  className="bg-white rounded-2xl shadow-sm p-4 flex flex-col gap-3"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="font-extrabold text-gray-800">
-                        {p.user?.name}
-                      </div>
-                      <div className="text-xs font-semibold text-gray-500 mt-0.5 flex items-center gap-1.5">
-                        <i className="fa-solid fa-calendar-days text-gray-400"></i>
-                        {p.tanggal}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gray-100">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-green-700 bg-green-100">
-                      <i className="fa-solid fa-circle-check"></i> Terkonfirmasi
-                    </span>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {isAdmin && renderSwapActions(p)}
-                      {isAdmin && (
-                        <button
-                          onClick={() => handleHapus(p.id)}
-                          className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-red-500 hover:bg-red-600 transition-all"
-                        >
-                          Hapus
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-
-              {/* Baris pending: sudah dipilih lewat Assign, belum dikonfirmasi */}
-              {draftPegawai.map((d) => (
-                <div
-                  key={`draft-${d.id}`}
-                  className="bg-white rounded-2xl shadow-sm p-4 flex flex-col gap-3 border-2 border-dashed border-amber-300"
-                >
-                  <div>
-                    <div className="font-extrabold text-gray-800">
-                      {d.name}
-                    </div>
-                    <div className="text-xs font-semibold text-gray-500 mt-1 flex items-center gap-1.5">
-                      <i className="fa-solid fa-calendar-days text-gray-400"></i>
-                      {tanggal}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3 pt-2 border-t border-gray-100">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-amber-700 bg-amber-100">
-                      <i className="fa-solid fa-clock"></i> Menunggu konfirmasi
-                    </span>
-                    {isAdmin && (
-                      <button
-                        onClick={() => removeDraftPegawai(d.id)}
-                        className="px-3 py-1.5 rounded-lg text-xs font-bold text-amber-700 bg-amber-100 hover:bg-amber-200 transition-all"
-                      >
-                        Batalkan
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Tampilan tabel - desktop */}
-            <div className="hidden lg:block bg-white rounded-2xl shadow-sm overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[600px]">
-                  <thead>
-                    <tr className="border-b border-gray-100">
-                      <th className="text-left px-5 py-4 text-sm font-extrabold text-gray-700">
-                        Nama
-                      </th>
-                      <th className="text-left px-5 py-4 text-sm font-extrabold text-gray-700">
-                        Tanggal
-                      </th>
-                      <th className="text-left px-5 py-4 text-sm font-extrabold text-gray-700">
-                        Status
-                      </th>
-                      {isAdmin && <th className="px-5 py-4"></th>}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {piket.map((p, i) => (
-                      <tr
-                        key={p.id}
-                        className={i % 2 === 0 ? "bg-gray-50" : "bg-white"}
-                      >
-                        <td className="px-5 py-3 font-extrabold text-gray-800">
-                          {p.user?.name}
-                        </td>
-                        <td className="px-5 py-3 font-semibold text-gray-600 text-sm">
-                          {p.tanggal}
-                        </td>
-                        <td className="px-5 py-3">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-green-700 bg-green-100">
-                            <i className="fa-solid fa-circle-check"></i>{" "}
-                            Terkonfirmasi
-                          </span>
-                        </td>
-                        {isAdmin && (
-                          <td className="px-5 py-3">
-                            <div className="flex items-center gap-2 justify-end flex-wrap">
-                              {renderSwapActions(p)}
-                              <button
-                                onClick={() => handleHapus(p.id)}
-                                className="px-3 py-1 rounded-lg text-xs font-bold text-white bg-red-500 hover:bg-red-600 transition-all"
-                              >
-                                hapus
-                              </button>
-                            </div>
-                          </td>
-                        )}
-                      </tr>
-                    ))}
-
-                    {/* Baris pending: menunggu tombol Konfirmasi */}
-                    {draftPegawai.map((d) => (
-                      <tr key={`draft-${d.id}`} className="bg-amber-50">
-                        <td className="px-5 py-3 font-extrabold text-gray-800">
-                          {d.name}
-                        </td>
-                        <td className="px-5 py-3 font-semibold text-gray-600 text-sm">
-                          {tanggal}
-                        </td>
-                        <td className="px-5 py-3">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-amber-700 bg-amber-100">
-                            <i className="fa-solid fa-clock"></i> Menunggu
-                            konfirmasi
-                          </span>
-                        </td>
-                        {isAdmin && (
-                          <td className="px-5 py-3">
-                            <button
-                              onClick={() => removeDraftPegawai(d.id)}
-                              className="px-3 py-1 rounded-lg text-xs font-bold text-amber-700 bg-amber-100 hover:bg-amber-200 transition-all"
-                            >
-                              batalkan
-                            </button>
-                          </td>
-                        )}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+          <Panel bodyClassName="">
+            <Table
+              columns={columns}
+              rows={rows}
+              rowKey={(row) =>
+                row.type === "draft" ? `draft-${row.draftId}` : row.id
+              }
+              renderMobileRow={renderMobileRow}
+              cardBreakpoint="lg"
+            />
 
             {/* Tombol Konfirmasi - di luar komponen Assign, tepat di atas
                 deretan nomor halaman. Notifikasi dikirim otomatis backend
@@ -654,28 +659,32 @@ export default function Piket() {
             {/* Tombol Konfirmasi selalu tampil untuk admin (walau sudah
                 dikonfirmasi) - nonaktif saat tidak ada pegawai pending. */}
             {isAdmin && (
-              <div className="flex justify-end pt-4">
-                <button
+              <div className="flex justify-end px-4 sm:px-5 py-3 border-t border-border">
+                <Button
+                  variant="secondary"
                   onClick={handleKonfirmasi}
                   disabled={draftPegawai.length === 0 || saving}
-                  className="px-5 py-2.5 rounded-xl text-white font-bold text-sm flex items-center gap-2 hover:opacity-90 disabled:opacity-60 transition-all"
-                  style={{ backgroundColor: "#1a7a1a" }}
                 >
-                  <i className="fa-solid fa-check-to-slot"></i>
+                  <i
+                    className="fa-solid fa-check-to-slot"
+                    aria-hidden="true"
+                  ></i>
                   {saving
                     ? "Menyimpan..."
                     : `Konfirmasi Piket (${draftPegawai.length})`}
-                </button>
+                </Button>
               </div>
             )}
 
-            <Pagination
-              page={page}
-              limit={PAGE_SIZE}
-              total={total}
-              onPageChange={handlePageChange}
-            />
-          </>
+            <div className="px-4 sm:px-5 border-t border-border">
+              <Pagination
+                page={page}
+                limit={PAGE_SIZE}
+                total={total}
+                onPageChange={handlePageChange}
+              />
+            </div>
+          </Panel>
         )}
       </div>
 

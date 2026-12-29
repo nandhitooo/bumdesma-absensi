@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import Topbar from "../components/Topbar";
 import { IndonesianDatePicker } from "../components/IndonesianDatePickers";
 import Pagination from "../components/Pagination";
+import Button from "../components/Button";
+import Panel from "../components/Panel";
+import Table from "../components/Table";
+import StatusBadge from "../components/StatusBadge";
 import api, { getErrorMessage } from "../lib/api";
 import { useAuth } from "../context/useAuth";
 import { useModal } from "../context/useModal";
@@ -19,6 +23,14 @@ const STATUS_LABEL = {
   alpa: "Alpa",
   izin_cuti: "Izin/Cuti",
   lembur: "Lembur",
+};
+
+const STATUS_TONE = {
+  tepat_waktu: "success",
+  terlambat: "warning",
+  alpa: "danger",
+  izin_cuti: "info",
+  lembur: "success",
 };
 
 export default function Absensi() {
@@ -171,31 +183,120 @@ export default function Absensi() {
     }
   };
 
-  const statusColor = (s) => {
-    if (s === "tepat_waktu" || s === "lembur") return "text-green-600";
-    if (s === "terlambat") return "text-orange-500";
-    if (s === "izin_cuti") return "text-blue-500";
-    if (s === "alpa") return "text-red-500";
-    return "text-gray-400"; // belum absen
-  };
+  const renderStatus = (s) =>
+    s ? (
+      <StatusBadge tone={STATUS_TONE[s] || "neutral"}>
+        {STATUS_LABEL[s] || s}
+      </StatusBadge>
+    ) : (
+      <StatusBadge tone="neutral">Belum Absen</StatusBadge>
+    );
 
-  const statusBg = (s) => {
-    if (s === "tepat_waktu" || s === "lembur")
-      return "bg-green-50 text-green-600";
-    if (s === "terlambat") return "bg-orange-50 text-orange-500";
-    if (s === "izin_cuti") return "bg-blue-50 text-blue-500";
-    if (s === "alpa") return "bg-red-50 text-red-500";
-    return "bg-gray-100 text-gray-400"; // belum absen
-  };
+  const columns = [
+    {
+      key: "nama",
+      header: "Nama",
+      mobile: "primary",
+      render: (r) => (
+        <span className="font-medium text-text break-words">{r.nama}</span>
+      ),
+    },
+    {
+      key: "jabatan",
+      header: "Jabatan",
+      render: (r) => <span className="text-text-2">{r.jabatan || "-"}</span>,
+    },
+    {
+      key: "masuk",
+      header: "Masuk",
+      render: (r) => formatJam(r.jam_masuk),
+      className: "tabular-nums whitespace-nowrap",
+      headerClassName: "w-28 sm:w-32",
+    },
+    {
+      key: "pulang",
+      header: "Pulang",
+      render: (r) => formatJam(r.jam_pulang),
+      className: "tabular-nums whitespace-nowrap",
+      headerClassName: "w-28 sm:w-32",
+    },
+    {
+      key: "status",
+      header: "Status",
+      mobile: "hidden",
+      className: "whitespace-nowrap",
+      render: (r) => renderStatus(r.status),
+    },
+    ...(canEdit
+      ? [
+          {
+            key: "aksi",
+            header: "",
+            mobile: "hidden",
+            className: "text-right whitespace-nowrap",
+            render: (r) => (
+              <Button variant="row" size="xs" onClick={() => openEdit(r)}>
+                <i
+                  className="fa-solid fa-pen text-[11px]"
+                  aria-hidden="true"
+                ></i>
+                Edit
+              </Button>
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  const renderMobileRow = (r) => (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-sm font-medium text-text break-words">
+            {r.nama}
+          </div>
+          <div className="text-xs text-text-2 mt-0.5">{r.jabatan || "-"}</div>
+        </div>
+        {renderStatus(r.status)}
+      </div>
+
+      <dl className="grid grid-cols-2 gap-2 text-xs">
+        <div>
+          <dt className="text-text-2">Masuk</dt>
+          <dd className="mt-0.5 text-sm font-medium text-text tabular-nums">
+            {formatJam(r.jam_masuk)}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-text-2">Pulang</dt>
+          <dd className="mt-0.5 text-sm font-medium text-text tabular-nums">
+            {formatJam(r.jam_pulang)}
+          </dd>
+        </div>
+      </dl>
+
+      {canEdit && (
+        <div className="pt-2 border-t border-border">
+          <Button variant="row" size="xs" onClick={() => openEdit(r)}>
+            <i className="fa-solid fa-pen text-[11px]" aria-hidden="true"></i>
+            Edit
+          </Button>
+        </div>
+      )}
+    </div>
+  );
 
   return (
-    <div className="flex-1 flex flex-col bg-gray-100 min-h-screen">
+    <div className="flex-1 flex flex-col bg-background min-h-screen min-w-0">
       <Topbar title="Absensi" />
-      <div className="p-4 md:p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-5 gap-3">
-          <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-            <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-2.5 shadow-sm w-full sm:w-auto">
-              <i className="fa-solid fa-calendar-days text-gray-500 shrink-0"></i>
+      <div className="p-4 md:p-6 flex flex-col gap-4 md:gap-5 min-w-0">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <i
+                className="fa-solid fa-calendar-days text-text-2 text-sm shrink-0"
+                aria-hidden="true"
+              ></i>
               <IndonesianDatePicker
                 value={tanggal}
                 onChange={(val) => {
@@ -206,8 +307,11 @@ export default function Absensi() {
             </div>
 
             {/* Pencarian server-side (nama / NIP) dengan debounce 400ms */}
-            <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-2.5 shadow-sm w-full sm:w-auto">
-              <i className="fa-solid fa-magnifying-glass text-gray-500 shrink-0"></i>
+            <div className="flex items-center gap-2 h-10 bg-surface border border-border rounded-control px-3 focus-within:border-primary w-full sm:w-64">
+              <i
+                className="fa-solid fa-magnifying-glass text-muted text-xs shrink-0"
+                aria-hidden="true"
+              ></i>
               <input
                 value={searchInput}
                 onChange={(e) => {
@@ -215,27 +319,35 @@ export default function Absensi() {
                   setPage(1);
                 }}
                 placeholder="Cari nama atau NIP..."
-                className="outline-none text-sm font-semibold text-gray-700 bg-transparent w-full sm:w-auto min-w-0"
+                className="outline-none text-sm text-text placeholder:text-muted bg-transparent w-full min-w-0"
               />
               {searchInput && (
                 <button
+                  type="button"
                   onClick={() => {
                     setSearchInput("");
                     setPage(1);
                   }}
-                  className="text-gray-400 hover:text-gray-600 shrink-0"
+                  aria-label="Hapus pencarian"
+                  className="text-muted hover:text-text shrink-0 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <i className="fa-solid fa-circle-xmark"></i>
+                  <i
+                    className="fa-solid fa-circle-xmark"
+                    aria-hidden="true"
+                  ></i>
                 </button>
               )}
             </div>
           </div>
 
           {!loading && rows.length > 0 && (
-            <div className="px-4 py-2.5 rounded-xl bg-white border border-gray-200 shadow-sm text-xs sm:text-sm font-bold text-gray-700">
-              {sudahAbsen} / {totalPegawai} pegawai sudah absen
+            <div className="px-3.5 py-2 rounded-control bg-surface border border-border text-xs sm:text-sm text-text-2 w-fit max-w-full">
+              <span className="tabular-nums font-medium text-text">
+                {sudahAbsen} / {totalPegawai}
+              </span>{" "}
+              pegawai sudah absen
               {belumAbsenCount > 0 && (
-                <span className="ml-2 text-red-500">
+                <span className="ml-2 text-danger tabular-nums">
                   ({belumAbsenCount} belum absen di halaman ini)
                 </span>
               )}
@@ -244,75 +356,37 @@ export default function Absensi() {
         </div>
 
         {loading ? (
-          <div className="bg-white rounded-2xl shadow-sm p-6 text-center text-sm font-semibold text-gray-500">
-            Memuat data...
-          </div>
-        ) : rows.length === 0 ? (
-          <div className="bg-white rounded-2xl shadow-sm p-10 text-center">
-            <i
-              className={`fa-solid ${
-                search ? "fa-magnifying-glass" : "fa-inbox"
-              } text-3xl text-gray-300 mb-2`}
-            ></i>
-            <p className="text-sm font-semibold text-gray-500">
-              {search
-                ? `Tidak ada pegawai yang cocok dengan "${search}".`
-                : "Belum ada data pegawai."}
+          <Panel>
+            <p className="py-2 text-center text-sm text-text-2">
+              Memuat data...
             </p>
-          </div>
+          </Panel>
+        ) : rows.length === 0 ? (
+          <Panel>
+            <div className="py-4 text-center">
+              <i
+                className={`fa-solid ${
+                  search ? "fa-magnifying-glass" : "fa-inbox"
+                } text-2xl text-muted/60 mb-2`}
+                aria-hidden="true"
+              ></i>
+              <p className="text-sm text-text-2">
+                {search
+                  ? `Tidak ada pegawai yang cocok dengan "${search}".`
+                  : "Belum ada data pegawai."}
+              </p>
+            </div>
+          </Panel>
         ) : (
-          <>
-            {/* Tampilan kartu - mobile & tablet */}
-            <div className="flex flex-col gap-3 lg:hidden">
-              {rows.map((r) => (
-                <div
-                  key={r.userId}
-                  className="bg-white rounded-2xl shadow-sm p-4 flex flex-col gap-3"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="font-extrabold text-gray-800">
-                        {r.nama}
-                      </div>
-                      <div className="text-xs font-bold text-gray-500 mt-0.5">
-                        {r.jabatan || "-"}
-                      </div>
-                    </div>
-                    <span
-                      className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap ${statusBg(r.status)}`}
-                    >
-                      {r.status
-                        ? STATUS_LABEL[r.status] || r.status
-                        : "Belum Absen"}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-gray-100">
-                    <div>
-                      <div className="font-bold text-gray-400">Masuk</div>
-                      <div className="font-extrabold text-gray-800">
-                        {formatJam(r.jam_masuk)}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="font-bold text-gray-400">Pulang</div>
-                      <div className="font-extrabold text-gray-800">
-                        {formatJam(r.jam_pulang)}
-                      </div>
-                    </div>
-                  </div>
-
-                  {canEdit && (
-                    <button
-                      onClick={() => openEdit(r)}
-                      className="mt-1 py-2 rounded-lg text-xs font-bold text-white bg-blue-500 hover:bg-blue-600 transition-all"
-                    >
-                      Edit
-                    </button>
-                  )}
-                </div>
-              ))}
-
+          <Panel bodyClassName="">
+            <Table
+              columns={columns}
+              rows={rows}
+              rowKey={(r) => r.userId}
+              renderMobileRow={renderMobileRow}
+              cardBreakpoint="lg"
+            />
+            <div className="px-4 sm:px-5 border-t border-border">
               <Pagination
                 page={page}
                 limit={PAGE_SIZE}
@@ -320,80 +394,7 @@ export default function Absensi() {
                 onPageChange={handlePageChange}
               />
             </div>
-
-            {/* Tampilan tabel - desktop */}
-            <div className="hidden lg:block bg-white rounded-2xl shadow-sm overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[700px]">
-                  <thead>
-                    <tr className="border-b border-gray-100">
-                      <th className="text-left px-5 py-4 text-sm font-extrabold text-gray-700">
-                        Nama
-                      </th>
-                      <th className="text-left px-5 py-4 text-sm font-extrabold text-gray-700">
-                        Jabatan
-                      </th>
-                      <th className="text-left px-5 py-4 text-sm font-extrabold text-gray-700">
-                        Masuk
-                      </th>
-                      <th className="text-left px-5 py-4 text-sm font-extrabold text-gray-700">
-                        Pulang
-                      </th>
-                      <th className="text-left px-5 py-4 text-sm font-extrabold text-gray-700">
-                        Status
-                      </th>
-                      {canEdit && <th className="px-5 py-4"></th>}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((r, i) => (
-                      <tr
-                        key={r.userId}
-                        className={i % 2 === 0 ? "bg-gray-50" : "bg-white"}
-                      >
-                        <td className="px-5 py-3 font-extrabold text-gray-800">
-                          {r.nama}
-                        </td>
-                        <td className="px-5 py-3 font-semibold text-gray-600 text-sm">
-                          {r.jabatan || "-"}
-                        </td>
-                        <td className="px-5 py-3 font-extrabold text-gray-800">
-                          {formatJam(r.jam_masuk)}
-                        </td>
-                        <td className="px-5 py-3 font-extrabold text-gray-800">
-                          {formatJam(r.jam_pulang)}
-                        </td>
-                        <td
-                          className={`px-5 py-3 font-bold ${statusColor(r.status)}`}
-                        >
-                          {r.status
-                            ? STATUS_LABEL[r.status] || r.status
-                            : "Belum Absen"}
-                        </td>
-                        {canEdit && (
-                          <td className="px-5 py-3">
-                            <button
-                              onClick={() => openEdit(r)}
-                              className="px-3 py-1 rounded-lg text-xs font-bold text-white bg-blue-500 hover:bg-blue-600 transition-all"
-                            >
-                              edit
-                            </button>
-                          </td>
-                        )}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <Pagination
-              page={page}
-              limit={PAGE_SIZE}
-              total={total}
-              onPageChange={handlePageChange}
-            />
-          </>
+          </Panel>
         )}
       </div>
 

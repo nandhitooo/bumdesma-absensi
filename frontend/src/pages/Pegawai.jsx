@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import Topbar from "../components/Topbar";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import Pagination from "../components/Pagination";
+import Button from "../components/Button";
+import Panel from "../components/Panel";
+import Table from "../components/Table";
+import StatusBadge from "../components/StatusBadge";
 import api, { getErrorMessage } from "../lib/api";
 import { useAuth } from "../context/useAuth";
 import { useModal } from "../context/useModal";
@@ -188,14 +192,157 @@ export default function Pegawai() {
     }
   };
 
+  const statusBadge = (p) => (
+    <StatusBadge tone={p.status === "active" ? "success" : "neutral"}>
+      {p.status === "active" ? "Aktif" : "Non-Aktif"}
+    </StatusBadge>
+  );
+
+  const statusControl = (p) =>
+    isAdmin ? (
+      <button
+        type="button"
+        onClick={() => handleToggleStatus(p)}
+        title={
+          p.status === "active"
+            ? "Klik untuk menonaktifkan"
+            : "Klik untuk mengaktifkan"
+        }
+        className="shrink-0 rounded-control hover:opacity-80 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      >
+        {statusBadge(p)}
+      </button>
+    ) : (
+      statusBadge(p)
+    );
+
+  const emailCell = (p) =>
+    p.email ? (
+      <span className="text-text-2 break-all">{p.email}</span>
+    ) : (
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-warning">
+        <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+        Belum diisi
+      </span>
+    );
+
+  const columns = [
+    {
+      key: "nama",
+      header: "Nama",
+      mobile: "primary",
+      render: (p) => (
+        <span className="font-medium text-text break-words">{p.name}</span>
+      ),
+    },
+    {
+      key: "jabatan",
+      header: "Jabatan",
+      render: (p) => <span className="text-text-2">{p.jabatan || "-"}</span>,
+    },
+    {
+      key: "nip",
+      header: "NIP",
+      render: (p) => (
+        <span className="text-text-2 tabular-nums break-all">{p.nip}</span>
+      ),
+    },
+    {
+      key: "email",
+      header: "Email Pemulihan",
+      render: emailCell,
+    },
+    {
+      key: "status",
+      header: "Status",
+      mobile: "hidden",
+      className: "whitespace-nowrap",
+      render: (p) => statusControl(p),
+    },
+    ...(isAdmin
+      ? [
+          {
+            key: "aksi",
+            header: "",
+            mobile: "hidden",
+            className: "whitespace-nowrap text-right",
+            render: (p) => (
+              <div className="flex items-center justify-end gap-1">
+                <Button variant="row" size="xs" onClick={() => openEdit(p)}>
+                  <i
+                    className="fa-solid fa-pen text-[11px]"
+                    aria-hidden="true"
+                  ></i>
+                  Edit
+                </Button>
+                <Button
+                  variant="rowDanger"
+                  size="xs"
+                  onClick={() => setDeleteTarget(p)}
+                >
+                  Hapus
+                </Button>
+              </div>
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  const renderMobileRow = (p) => (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-sm font-medium text-text break-words">
+            {p.name}
+          </div>
+          <div className="text-xs text-text-2 mt-0.5">{p.jabatan || "-"}</div>
+        </div>
+        {statusControl(p)}
+      </div>
+
+      <dl className="grid grid-cols-2 gap-2 text-xs">
+        <div className="min-w-0">
+          <dt className="text-text-2">NIP</dt>
+          <dd className="mt-0.5 font-medium text-text tabular-nums break-all">
+            {p.nip}
+          </dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="text-text-2">Email Pemulihan</dt>
+          <dd className="mt-0.5 font-medium text-text">{emailCell(p)}</dd>
+        </div>
+      </dl>
+
+      {isAdmin && (
+        <div className="flex items-center gap-2 pt-2 border-t border-border">
+          <Button variant="row" size="xs" onClick={() => openEdit(p)}>
+            <i className="fa-solid fa-pen text-[11px]" aria-hidden="true"></i>
+            Edit
+          </Button>
+          <Button
+            variant="rowDanger"
+            size="xs"
+            onClick={() => setDeleteTarget(p)}
+          >
+            Hapus
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+
   return (
-    <div className="flex-1 flex flex-col bg-gray-100 min-h-screen">
+    <div className="flex-1 flex flex-col bg-background min-h-screen min-w-0">
       <Topbar title="Pegawai" />
-      <div className="p-4 md:p-6">
-        <div className="mb-5 flex flex-col sm:flex-row gap-3">
+      <div className="p-4 md:p-6 flex flex-col gap-4 md:gap-5 min-w-0">
+        <div className="flex flex-col sm:flex-row gap-3">
           {/* Pencarian server-side (nama / NIP) dengan debounce 400ms */}
-          <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-2.5 shadow-sm w-full sm:max-w-xs">
-            <i className="fa-solid fa-magnifying-glass text-gray-500 shrink-0"></i>
+          <div className="flex items-center gap-2 h-9 bg-surface border border-border rounded-control px-3 focus-within:border-primary w-full sm:w-72">
+            <i
+              className="fa-solid fa-magnifying-glass text-muted text-xs shrink-0"
+              aria-hidden="true"
+            ></i>
             <input
               value={searchInput}
               onChange={(e) => {
@@ -203,139 +350,66 @@ export default function Pegawai() {
                 setPage(1); // kata kunci baru -> mulai dari halaman pertama
               }}
               placeholder="Cari nama atau NIP..."
-              className="outline-none text-sm font-semibold text-gray-700 bg-transparent w-full min-w-0"
+              className="outline-none text-sm text-text placeholder:text-muted bg-transparent w-full min-w-0"
             />
             {searchInput && (
               <button
+                type="button"
                 onClick={() => {
                   setSearchInput("");
                   setPage(1);
                 }}
-                className="text-gray-400 hover:text-gray-600 shrink-0"
+                aria-label="Hapus pencarian"
+                className="text-muted hover:text-text shrink-0 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <i className="fa-solid fa-circle-xmark"></i>
+                <i className="fa-solid fa-circle-xmark" aria-hidden="true"></i>
               </button>
             )}
           </div>
 
           {isAdmin && (
-            <button
+            <Button
               onClick={openAdd}
-              className="w-full sm:w-auto sm:ml-auto px-5 py-2.5 rounded-xl text-white font-bold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-all"
-              style={{ backgroundColor: "#1a7a1a" }}
+              className="w-full sm:w-auto sm:ml-auto"
             >
-              <i className="fa-solid fa-plus"></i> Tambah Pegawai
-            </button>
+              <i className="fa-solid fa-plus" aria-hidden="true"></i> Tambah
+              Pegawai
+            </Button>
           )}
         </div>
 
         {loading ? (
-          <div className="bg-white rounded-2xl shadow-sm p-6 text-center text-sm font-semibold text-gray-500">
-            Memuat data...
-          </div>
-        ) : pegawai.length === 0 ? (
-          <div className="bg-white rounded-2xl shadow-sm p-10 text-center">
-            <i
-              className={`fa-solid ${
-                search ? "fa-magnifying-glass" : "fa-users"
-              } text-3xl text-gray-300 mb-2`}
-            ></i>
-            <p className="text-sm font-semibold text-gray-500">
-              {search
-                ? `Tidak ada pegawai yang cocok dengan "${search}".`
-                : "Belum ada data pegawai."}
+          <Panel>
+            <p className="py-2 text-center text-sm text-text-2">
+              Memuat data...
             </p>
-          </div>
+          </Panel>
+        ) : pegawai.length === 0 ? (
+          <Panel>
+            <div className="py-4 text-center">
+              <i
+                className={`fa-solid ${
+                  search ? "fa-magnifying-glass" : "fa-users"
+                } text-2xl text-muted/60 mb-2`}
+                aria-hidden="true"
+              ></i>
+              <p className="text-sm text-text-2">
+                {search
+                  ? `Tidak ada pegawai yang cocok dengan "${search}".`
+                  : "Belum ada data pegawai."}
+              </p>
+            </div>
+          </Panel>
         ) : (
-          <>
-            {/* Tampilan kartu - mobile & tablet */}
-            <div className="flex flex-col gap-3 lg:hidden">
-              {pegawai.map((p) => (
-                <div
-                  key={p.id}
-                  className="bg-white rounded-2xl shadow-sm p-4 flex flex-col gap-3"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="font-extrabold text-gray-800">
-                        {p.name}
-                      </div>
-                      <div className="text-xs font-bold text-gray-500 mt-0.5">
-                        {p.jabatan || "-"}
-                      </div>
-                    </div>
-                    {isAdmin ? (
-                      <button
-                        onClick={() => handleToggleStatus(p)}
-                        title={
-                          p.status === "active"
-                            ? "Klik untuk menonaktifkan"
-                            : "Klik untuk mengaktifkan"
-                        }
-                        className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer transition-all hover:opacity-80 ${
-                          p.status === "active"
-                            ? "bg-green-100 text-green-700"
-                            : "bg-gray-100 text-gray-400"
-                        }`}
-                      >
-                        {p.status === "active" ? "Aktif" : "Non-Aktif"}
-                      </button>
-                    ) : (
-                      <span
-                        className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap ${
-                          p.status === "active"
-                            ? "bg-green-100 text-green-700"
-                            : "bg-gray-100 text-gray-400"
-                        }`}
-                      >
-                        {p.status === "active" ? "Aktif" : "Non-Aktif"}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <div className="font-bold text-gray-400">NIP</div>
-                      <div className="font-semibold text-gray-700 break-all">
-                        {p.nip}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="font-bold text-gray-400">
-                        Email Pemulihan
-                      </div>
-                      {p.email ? (
-                        <div className="font-semibold text-gray-700 break-all">
-                          {p.email}
-                        </div>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-lg bg-yellow-50 text-yellow-600 font-bold">
-                          <i className="fa-solid fa-triangle-exclamation"></i>{" "}
-                          Belum diisi
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {isAdmin && (
-                    <div className="flex gap-2 pt-2 border-t border-gray-100">
-                      <button
-                        onClick={() => openEdit(p)}
-                        className="flex-1 py-2 rounded-lg text-xs font-bold text-white bg-blue-500 hover:bg-blue-600 transition-all"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => setDeleteTarget(p)}
-                        className="flex-1 py-2 rounded-lg text-xs font-bold text-white bg-red-500 hover:bg-red-600 transition-all"
-                      >
-                        Hapus
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))}
-
+          <Panel bodyClassName="">
+            <Table
+              columns={columns}
+              rows={pegawai}
+              rowKey={(p) => p.id}
+              renderMobileRow={renderMobileRow}
+              cardBreakpoint="lg"
+            />
+            <div className="px-4 sm:px-5 border-t border-border">
               <Pagination
                 page={page}
                 limit={PAGE_SIZE}
@@ -343,117 +417,7 @@ export default function Pegawai() {
                 onPageChange={handlePageChange}
               />
             </div>
-
-            {/* Tampilan tabel - desktop */}
-            <div className="hidden lg:block bg-white rounded-2xl shadow-sm overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[800px]">
-                  <thead>
-                    <tr className="border-b border-gray-100">
-                      <th className="text-left px-5 py-4 text-sm font-extrabold text-gray-700">
-                        Nama
-                      </th>
-                      <th className="text-left px-5 py-4 text-sm font-extrabold text-gray-700">
-                        Jabatan
-                      </th>
-                      <th className="text-left px-5 py-4 text-sm font-extrabold text-gray-700">
-                        NIP
-                      </th>
-                      <th className="text-left px-5 py-4 text-sm font-extrabold text-gray-700">
-                        Email Pemulihan
-                      </th>
-                      <th className="text-left px-5 py-4 text-sm font-extrabold text-gray-700">
-                        Status
-                      </th>
-                      {isAdmin && <th className="px-5 py-4"></th>}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pegawai.map((p, i) => (
-                      <tr
-                        key={p.id}
-                        className={i % 2 === 0 ? "bg-gray-50" : "bg-white"}
-                      >
-                        <td className="px-5 py-3 font-extrabold text-gray-800">
-                          {p.name}
-                        </td>
-                        <td className="px-5 py-3 font-bold text-gray-700">
-                          {p.jabatan}
-                        </td>
-                        <td className="px-5 py-3 text-xs font-semibold text-gray-500">
-                          {p.nip}
-                        </td>
-                        <td className="px-5 py-3 text-xs font-semibold">
-                          {p.email ? (
-                            <span className="text-gray-700">{p.email}</span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-yellow-50 text-yellow-600 font-bold">
-                              <i className="fa-solid fa-triangle-exclamation"></i>{" "}
-                              Belum diisi
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-5 py-3">
-                          {isAdmin ? (
-                            <button
-                              onClick={() => handleToggleStatus(p)}
-                              title={
-                                p.status === "active"
-                                  ? "Klik untuk menonaktifkan"
-                                  : "Klik untuk mengaktifkan"
-                              }
-                              className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer transition-all hover:opacity-80 ${
-                                p.status === "active"
-                                  ? "bg-green-100 text-green-700"
-                                  : "bg-gray-100 text-gray-400"
-                              }`}
-                            >
-                              {p.status === "active" ? "Aktif" : "Non-Aktif"}
-                            </button>
-                          ) : (
-                            <span
-                              className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap ${
-                                p.status === "active"
-                                  ? "bg-green-100 text-green-700"
-                                  : "bg-gray-100 text-gray-400"
-                              }`}
-                            >
-                              {p.status === "active" ? "Aktif" : "Non-Aktif"}
-                            </span>
-                          )}
-                        </td>
-                        {isAdmin && (
-                          <td className="px-5 py-3">
-                            <div className="flex gap-2">
-                              <button
-                                onClick={() => openEdit(p)}
-                                className="px-3 py-1 rounded-lg text-xs font-bold text-white bg-blue-500 hover:bg-blue-600 transition-all"
-                              >
-                                edit
-                              </button>
-                              <button
-                                onClick={() => setDeleteTarget(p)}
-                                className="px-3 py-1 rounded-lg text-xs font-bold text-white bg-red-500 hover:bg-red-600 transition-all"
-                              >
-                                hapus
-                              </button>
-                            </div>
-                          </td>
-                        )}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <Pagination
-              page={page}
-              limit={PAGE_SIZE}
-              total={total}
-              onPageChange={handlePageChange}
-            />
-          </>
+          </Panel>
         )}
       </div>
 

@@ -3,6 +3,8 @@ import api, { getErrorMessage } from "../lib/api";
 import { useModal } from "../context/useModal";
 import AdminPasswordModal from "./AdminPasswordModal";
 import SaturdayPicker from "./SaturdayPicker";
+import Button from "./Button";
+import StatusBadge from "./StatusBadge";
 
 // Sabtu terdekat (hari ini kalau kebetulan Sabtu). Dipakai sebagai tampilan
 // default ketika siklus giliran belum punya tanggal mulai tersimpan.
@@ -187,7 +189,7 @@ export default function PiketRotationCard({ canEdit = false }) {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-2xl shadow-sm p-6 text-center text-sm font-semibold text-gray-500 mb-5">
+      <div className="bg-surface border border-border rounded-panel p-5 text-center text-sm text-text-2">
         Memuat pengaturan giliran...
       </div>
     );
@@ -195,35 +197,43 @@ export default function PiketRotationCard({ canEdit = false }) {
 
   const plan = state?.plan || [];
   const perSabtu = Math.max(1, Number(form.perSabtu) || 1);
+  const fieldClass =
+    "w-full h-9 px-3 bg-surface border border-border rounded-control text-sm text-text outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:bg-background disabled:text-muted";
+  const iconButtonClass =
+    "w-7 h-7 rounded-control border border-border bg-surface text-text-2 hover:text-text hover:bg-background disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm p-5 mb-5">
+    <div className="bg-surface border border-border rounded-panel p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-2 text-gray-700 font-extrabold">
-          <i className="fa-solid fa-arrows-rotate text-green-700"></i> Giliran
-          Piket (Otomatis)
-          <span
-            className={`ml-1 px-2 py-0.5 rounded-lg text-[11px] font-bold ${
-              state?.enabled ? "text-green-700 bg-green-100" : "text-gray-500 bg-gray-100"
-            }`}
-          >
+        <div className="flex items-center gap-2 flex-wrap">
+          <i
+            className="fa-solid fa-arrows-rotate text-primary"
+            aria-hidden="true"
+          ></i>
+          <h2 className="text-base font-semibold text-text">
+            Giliran Piket (Otomatis)
+          </h2>
+          <StatusBadge tone={state?.enabled ? "success" : "neutral"}>
             {state?.enabled ? "Aktif" : "Nonaktif"}
-          </span>
+          </StatusBadge>
         </div>
         {canEdit && (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={handleGenerate}
             disabled={generating}
-            className="px-4 py-2 rounded-xl text-white font-bold text-xs flex items-center gap-2 hover:opacity-90 disabled:opacity-60"
-            style={{ backgroundColor: "#1a7a1a" }}
           >
-            <i className="fa-solid fa-wand-magic-sparkles"></i>
+            <i
+              className="fa-solid fa-wand-magic-sparkles"
+              aria-hidden="true"
+            ></i>
             {generating ? "Membuat..." : "Generate Sekarang"}
-          </button>
+          </Button>
         )}
       </div>
 
-      <p className="text-xs text-gray-400 font-semibold mt-1 mb-4">
+      <p className="mt-1.5 mb-4 text-sm text-text-2">
         Pegawai pada daftar ini bergiliran otomatis tiap Sabtu sesuai urutan.
         Kalau aktif, server mengisi jadwal beberapa pekan ke depan sendiri dan
         mengirim notifikasi ke pegawai yang baru terjadwal.
@@ -232,7 +242,7 @@ export default function PiketRotationCard({ canEdit = false }) {
       {/* Pengaturan */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         <div>
-          <div className="text-[10px] font-bold text-gray-400 uppercase mb-1">
+          <div className="text-xs font-medium text-text-2 mb-1">
             Pegawai per Sabtu
           </div>
           <input
@@ -242,11 +252,11 @@ export default function PiketRotationCard({ canEdit = false }) {
             value={form.perSabtu}
             disabled={!canEdit}
             onChange={(e) => setForm({ ...form, perSabtu: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 outline-none focus:ring-2 focus:ring-green-400 disabled:bg-gray-50"
+            className={fieldClass}
           />
         </div>
         <div>
-          <div className="text-[10px] font-bold text-gray-400 uppercase mb-1">
+          <div className="text-xs font-medium text-text-2 mb-1">
             Buat berapa pekan ke depan
           </div>
           <input
@@ -256,11 +266,11 @@ export default function PiketRotationCard({ canEdit = false }) {
             value={form.weeksAhead}
             disabled={!canEdit}
             onChange={(e) => setForm({ ...form, weeksAhead: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 outline-none focus:ring-2 focus:ring-green-400 disabled:bg-gray-50"
+            className={fieldClass}
           />
         </div>
         <div>
-          <div className="text-[10px] font-bold text-gray-400 uppercase mb-1">
+          <div className="text-xs font-medium text-text-2 mb-1">
             Sabtu mulai siklus
           </div>
           {canEdit ? (
@@ -269,12 +279,12 @@ export default function PiketRotationCard({ canEdit = false }) {
               onChange={(v) => setForm({ ...form, start: v })}
             />
           ) : (
-            <div className="px-3 py-2 text-sm font-semibold text-gray-700">
+            <div className="flex items-center h-9 text-sm text-text">
               {form.start || "-"}
             </div>
           )}
           {!state?.start && (
-            <div className="text-[10px] font-semibold text-gray-400 mt-1">
+            <div className="text-xs text-muted mt-1">
               Default: Sabtu terdekat
             </div>
           )}
@@ -283,58 +293,61 @@ export default function PiketRotationCard({ canEdit = false }) {
 
       {canEdit && (
         <div className="flex flex-wrap items-center gap-3 mb-4">
-          <label className="flex items-center gap-2 text-xs font-bold text-gray-600">
+          <label className="flex items-center gap-2 text-sm text-text cursor-pointer">
             <input
               type="checkbox"
               checked={form.enabled}
               onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
-              className="w-4 h-4 accent-green-700"
+              className="w-4 h-4 accent-primary"
             />
             Aktifkan giliran otomatis
           </label>
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={handleSaveConfig}
             disabled={savingConfig}
-            className="px-4 py-2 rounded-xl text-gray-700 font-bold text-xs bg-gray-100 hover:bg-gray-200 disabled:opacity-60"
           >
             {savingConfig ? "Menyimpan..." : "Simpan Pengaturan"}
-          </button>
+          </Button>
         </div>
       )}
 
       {/* Daftar anggota giliran */}
-      <div className="border-t border-gray-100 pt-4">
-        <div className="text-xs font-extrabold text-gray-600 mb-2">
-          Daftar Giliran ({draftMembers.length} pegawai)
+      <div className="border-t border-border pt-4">
+        <div className="mb-2 text-sm text-text-2">
+          <span className="font-medium text-text">
+            Daftar Giliran ({draftMembers.length} pegawai)
+          </span>
           {draftMembers.length > 0 && (
-            <span className="font-semibold text-gray-400">
+            <span>
               {" "}
-              — tiap Sabtu diambil {Math.min(perSabtu, draftMembers.length)} orang
-              berurutan
+              — tiap Sabtu diambil {Math.min(perSabtu, draftMembers.length)}{" "}
+              orang berurutan
             </span>
           )}
         </div>
 
         {draftMembers.length === 0 ? (
-          <p className="text-xs font-semibold text-gray-400 bg-gray-50 border border-gray-100 rounded-xl px-3 py-3">
+          <p className="text-xs text-text-2 bg-background border border-border rounded-control px-3 py-3">
             Belum ada pegawai di daftar giliran.
           </p>
         ) : (
-          <ol className="flex flex-col gap-2">
+          <ol className="flex flex-col gap-1.5">
             {draftMembers.map((m, i) => (
               <li
                 key={m.id}
-                className="flex items-center gap-3 bg-gray-50 border border-gray-100 rounded-xl px-3 py-2"
+                className="flex items-center gap-3 bg-background border border-border rounded-control px-3 py-2"
               >
-                <span className="w-6 h-6 shrink-0 rounded-lg bg-green-100 text-green-800 text-[11px] font-extrabold flex items-center justify-center">
+                <span className="w-5 shrink-0 text-center text-xs font-medium text-text-2 tabular-nums">
                   {i + 1}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-bold text-gray-800 truncate">
+                  <div className="text-sm font-medium text-text truncate">
                     {m.name}
                   </div>
                   {m.nip && (
-                    <div className="text-[11px] font-semibold text-gray-400">
+                    <div className="text-xs text-text-2 tabular-nums">
                       {m.nip}
                     </div>
                   )}
@@ -342,27 +355,42 @@ export default function PiketRotationCard({ canEdit = false }) {
                 {canEdit && (
                   <div className="flex items-center gap-1 shrink-0">
                     <button
+                      type="button"
                       onClick={() => moveMember(i, -1)}
                       disabled={i === 0}
                       title="Naikkan urutan"
-                      className="w-7 h-7 rounded-lg text-gray-500 bg-white border border-gray-200 hover:text-green-700 disabled:opacity-40"
+                      aria-label="Naikkan urutan"
+                      className={iconButtonClass}
                     >
-                      <i className="fa-solid fa-arrow-up text-[11px]"></i>
+                      <i
+                        className="fa-solid fa-arrow-up text-[11px]"
+                        aria-hidden="true"
+                      ></i>
                     </button>
                     <button
+                      type="button"
                       onClick={() => moveMember(i, 1)}
                       disabled={i === draftMembers.length - 1}
                       title="Turunkan urutan"
-                      className="w-7 h-7 rounded-lg text-gray-500 bg-white border border-gray-200 hover:text-green-700 disabled:opacity-40"
+                      aria-label="Turunkan urutan"
+                      className={iconButtonClass}
                     >
-                      <i className="fa-solid fa-arrow-down text-[11px]"></i>
+                      <i
+                        className="fa-solid fa-arrow-down text-[11px]"
+                        aria-hidden="true"
+                      ></i>
                     </button>
                     <button
+                      type="button"
                       onClick={() => removeMember(m.id)}
                       title="Keluarkan dari giliran"
-                      className="w-7 h-7 rounded-lg text-red-500 bg-white border border-gray-200 hover:bg-red-50"
+                      aria-label="Keluarkan dari giliran"
+                      className="w-7 h-7 rounded-control border border-border bg-surface text-danger hover:bg-danger/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
-                      <i className="fa-solid fa-xmark text-[11px]"></i>
+                      <i
+                        className="fa-solid fa-xmark text-[11px]"
+                        aria-hidden="true"
+                      ></i>
                     </button>
                   </div>
                 )}
@@ -376,7 +404,7 @@ export default function PiketRotationCard({ canEdit = false }) {
             <select
               value={pickUser}
               onChange={(e) => setPickUser(e.target.value)}
-              className="flex-1 min-w-0 px-3 py-2 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+              className={`${fieldClass} flex-1 min-w-0`}
             >
               <option value="">Tambah pegawai ke giliran...</option>
               {pegawaiList
@@ -387,45 +415,47 @@ export default function PiketRotationCard({ canEdit = false }) {
                   </option>
                 ))}
             </select>
-            <button
+            <Button
+              variant="secondary"
               onClick={addMember}
               disabled={!pickUser}
-              className="px-4 py-2 rounded-xl text-white font-bold text-sm disabled:opacity-40 shrink-0"
-              style={{ backgroundColor: "#1a7a1a" }}
+              aria-label="Tambah pegawai ke giliran"
+              className="shrink-0"
             >
-              <i className="fa-solid fa-plus"></i>
-            </button>
-            <button
+              <i className="fa-solid fa-plus" aria-hidden="true"></i>
+            </Button>
+            <Button
+              variant="secondary"
               onClick={handleSaveMembers}
               disabled={savingMembers}
-              className="px-4 py-2 rounded-xl text-gray-700 font-bold text-xs bg-gray-100 hover:bg-gray-200 disabled:opacity-60 shrink-0"
+              className="shrink-0"
             >
               {savingMembers ? "Menyimpan..." : "Simpan Daftar"}
-            </button>
+            </Button>
           </div>
         )}
       </div>
 
       {/* Pratinjau giliran */}
-      <div className="border-t border-gray-100 mt-4 pt-4">
-        <div className="text-xs font-extrabold text-gray-600 mb-2">
-          Pratinjau Giliran ({plan.length} Sabtu)
+      <div className="border-t border-border mt-4 pt-4">
+        <div className="mb-2 text-sm text-text-2">
+          <span className="font-medium text-text">
+            Pratinjau Giliran ({plan.length} Sabtu)
+          </span>
         </div>
         {plan.length === 0 ? (
-          <p className="text-xs font-semibold text-gray-400">
-            Belum ada pratinjau.
-          </p>
+          <p className="text-xs text-text-2">Belum ada pratinjau.</p>
         ) : (
           <div className="flex flex-col gap-1.5">
             {plan.map((p) => (
               <div
                 key={p.tanggal}
-                className="flex items-center justify-between gap-3 bg-gray-50 border border-gray-100 rounded-xl px-3 py-2"
+                className="flex items-center justify-between gap-3 bg-background border border-border rounded-control px-3 py-2"
               >
-                <span className="text-xs font-bold text-gray-600 shrink-0">
+                <span className="text-xs font-medium text-text-2 tabular-nums shrink-0">
                   {p.tanggal}
                 </span>
-                <span className="text-xs font-semibold text-gray-700 text-right truncate">
+                <span className="text-xs text-text text-right truncate">
                   {p.members.length > 0
                     ? p.members.map((m) => m.name).join(", ")
                     : "—"}
