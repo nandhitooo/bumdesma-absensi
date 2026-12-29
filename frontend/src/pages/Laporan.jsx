@@ -304,9 +304,9 @@ export default function Laporan() {
                   style={{ backgroundColor: "#1a7a1a" }}
                 >
                   <i
-                    className={`fa-solid ${exporting === "xlsx" ? "fa-spinner fa-spin" : "fa-table"}`}
+                    className={`fa-solid ${exporting === "xlsx" ? "fa-spinner fa-spin" : "fa-file-excel"}`}
                   ></i>
-                  {exporting === "xlsx" ? "Mengekspor..." : "Spreadsheet"}
+                  {exporting === "xlsx" ? "Mengekspor..." : "Export Excel"}
                 </button>
               </div>
             </div>
