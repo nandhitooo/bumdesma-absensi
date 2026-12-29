@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Pagination from "./Pagination";
 import { IndonesianDatePicker } from "./IndonesianDatePickers";
+import Table from "./Table";
+import Button from "./Button";
+import StatusBadge from "./StatusBadge";
 import api, { getErrorMessage } from "../lib/api";
 import { useAuth } from "../context/useAuth";
 import { useModal } from "../context/useModal";
@@ -44,18 +47,16 @@ const ACTION_LABELS = {
   REGISTER_PUSH_TOKEN: "Daftar Push Token",
 };
 
-// Warna badge per kelompok action (prefix yang dikenali).
-function actionBadgeClass(action) {
+// Tone badge per kelompok action (prefix yang dikenali).
+function actionTone(action) {
   const a = String(action || "").toUpperCase();
   if (a.includes("DELETE") || a.includes("REMOVE") || a === "LOGIN_FAILED")
-    return "bg-red-50 text-red-600";
+    return "danger";
   if (a.includes("CREATE") || a === "LOGIN" || a.includes("SUCCESS"))
-    return "bg-green-50 text-green-700";
+    return "success";
   if (a.includes("UPDATE") || a.includes("SET_") || a.includes("RESET"))
-    return "bg-blue-50 text-blue-600";
-  if (a.includes("EXPORT") || a.includes("GENERATE") || a.includes("SEND"))
-    return "bg-purple-50 text-purple-600";
-  return "bg-gray-100 text-gray-500";
+    return "info";
+  return "neutral";
 }
 
 function formatWaktu(dateStr) {
@@ -69,6 +70,28 @@ function formatWaktu(dateStr) {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+function logActor(log) {
+  return (
+    log.adminAccount?.name || log.admin?.name || log.user?.name || "-"
+  );
+}
+
+function logRole(log) {
+  return (
+    log.actor_type ||
+    log.adminAccount?.role ||
+    (log.user ? "pegawai" : "")
+  );
+}
+
+function actionBadge(log) {
+  return (
+    <StatusBadge tone={actionTone(log.action)}>
+      {ACTION_LABELS[log.action] || log.action}
+    </StatusBadge>
+  );
 }
 
 // Card daftar log aktivitas sistem (GET /api/activity-logs, admin-only di
@@ -160,51 +183,122 @@ export default function AktivitasLogCard() {
 
   if (!isAdmin) return null; // Pimpinan tidak melihat card ini sama sekali
 
+  const columns = [
+    {
+      key: "waktu",
+      header: "Waktu",
+      mobile: "hidden",
+      className: "whitespace-nowrap text-text-2 tabular-nums",
+      render: (log) => formatWaktu(log.created_at),
+    },
+    {
+      key: "aktor",
+      header: "Aktor",
+      mobile: "primary",
+      render: (log) => (
+        <>
+          <div className="font-medium text-text break-words">
+            {logActor(log)}
+          </div>
+          {logRole(log) && (
+            <div className="mt-0.5 text-xs capitalize text-text-2">
+              {logRole(log)}
+            </div>
+          )}
+        </>
+      ),
+    },
+    {
+      key: "action",
+      header: "Action",
+      mobile: "hidden",
+      className: "whitespace-nowrap",
+      render: (log) => actionBadge(log),
+    },
+    {
+      key: "deskripsi",
+      header: "Deskripsi",
+      className: "text-text-2 break-words",
+      render: (log) => log.description || "-",
+    },
+  ];
+
+  const renderMobileRow = (log) => (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="text-sm font-medium text-text break-words">
+            {logActor(log)}
+          </div>
+          {logRole(log) && (
+            <div className="mt-0.5 text-xs capitalize text-text-2">
+              {logRole(log)}
+            </div>
+          )}
+        </div>
+        {actionBadge(log)}
+      </div>
+      <div className="text-xs text-text-2 tabular-nums">
+        {formatWaktu(log.created_at)}
+      </div>
+      {log.description && (
+        <p className="text-sm text-text-2 break-words">{log.description}</p>
+      )}
+    </div>
+  );
+
   return (
-    <div className="bg-white rounded-2xl shadow-sm p-5">
+    <section className="rounded-panel border border-border bg-surface">
       {/* Header card + toggle expand */}
       <button
         type="button"
         onClick={() => setExpanded((e) => !e)}
-        className="w-full flex items-center justify-between gap-3 flex-wrap"
+        aria-expanded={expanded}
+        className="flex w-full flex-wrap items-center justify-between gap-3 rounded-panel px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:px-5"
       >
-        <div className="flex items-center gap-2 text-gray-700 font-extrabold">
-          <i className="fa-solid fa-clipboard-list text-green-700"></i> Log
-          Aktivitas Sistem
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="text-base font-semibold text-text">
+            Log Aktivitas Sistem
+          </span>
           {total > 0 && (
-            <span className="text-xs font-extrabold bg-green-100 text-green-700 rounded-full px-2 py-0.5">
+            <StatusBadge tone="neutral" dot={false}>
               {total}
-            </span>
+            </StatusBadge>
           )}
-        </div>
+        </span>
         <i
-          className={`fa-solid fa-chevron-down text-xs text-gray-400 transition-transform ${
+          className={`fa-solid fa-chevron-down text-xs text-muted transition-transform ${
             expanded ? "rotate-180" : ""
           }`}
+          aria-hidden="true"
         ></i>
       </button>
 
       {expanded && (
-        <>
+        <div className="border-t border-border">
           {/* Filter */}
-          <div className="flex flex-col lg:flex-row lg:items-end gap-3 flex-wrap mt-4 pt-4 border-t border-gray-100">
+          <div className="flex flex-col gap-3 px-4 py-4 sm:px-5 lg:flex-row lg:flex-wrap lg:items-end">
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-bold text-gray-500">
+              <label
+                htmlFor="log-action-filter"
+                className="text-xs font-medium text-text-2"
+              >
                 Cari Action
               </label>
               <input
+                id="log-action-filter"
                 value={actionInput}
                 onChange={(e) => {
                   setActionInput(e.target.value);
                   setPage(1);
                 }}
                 placeholder="mis. LOGIN, CREATE_USER..."
-                className="px-3 py-2 border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 outline-none focus:ring-2 focus:ring-green-400 w-full lg:w-56"
+                className="h-9 w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary lg:w-56"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-bold text-gray-500">
+              <label className="text-xs font-medium text-text-2">
                 Tanggal Mulai
               </label>
               <div className="w-full lg:w-52">
@@ -217,7 +311,7 @@ export default function AktivitasLogCard() {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-bold text-gray-500">
+              <label className="text-xs font-medium text-text-2">
                 Tanggal Selesai
               </label>
               <div className="w-full lg:w-52">
@@ -230,116 +324,63 @@ export default function AktivitasLogCard() {
             </div>
 
             <div className="flex items-center gap-2">
-              <button
-                onClick={applyDateFilter}
-                className="px-4 py-2 rounded-xl text-white font-bold text-xs hover:opacity-90"
-                style={{ backgroundColor: "#1a7a1a" }}
-              >
+              <Button onClick={applyDateFilter} size="sm">
                 Terapkan
-              </button>
+              </Button>
               {activeFilterCount > 0 && (
-                <button
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={resetFilters}
-                  className="px-4 py-2 rounded-xl text-gray-600 font-bold text-xs bg-gray-100 hover:bg-gray-200"
                 >
                   Reset ({activeFilterCount})
-                </button>
+                </Button>
               )}
             </div>
           </div>
 
           {/* Tabel */}
-          <div className="mt-4">
+          <div className="border-t border-border">
             {loading ? (
-              <div className="py-8 text-center text-sm font-semibold text-gray-500">
+              <div className="px-4 py-8 text-center text-sm text-text-2 sm:px-5">
+                <i
+                  className="fa-solid fa-spinner fa-spin mr-2"
+                  aria-hidden="true"
+                ></i>
                 Memuat log aktivitas...
               </div>
             ) : logs.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-8 text-center">
-                <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-3">
-                  <i className="fa-solid fa-clipboard-list text-gray-400"></i>
-                </div>
-                <p className="text-sm font-bold text-gray-500">
+              <div className="px-4 py-8 text-center sm:px-5">
+                <i
+                  className="fa-solid fa-clipboard-list text-2xl text-muted/60 mb-2"
+                  aria-hidden="true"
+                ></i>
+                <p className="text-sm text-text-2">
                   Tidak ada log yang cocok dengan filter.
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-gray-100">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wide">
-                      <th className="px-4 py-3 text-left font-extrabold">
-                        Waktu
-                      </th>
-                      <th className="px-4 py-3 text-left font-extrabold">
-                        Aktor
-                      </th>
-                      <th className="px-4 py-3 text-left font-extrabold">
-                        Action
-                      </th>
-                      <th className="px-4 py-3 text-left font-extrabold">
-                        Deskripsi
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {logs.map((log) => {
-                      const aktor =
-                        log.adminAccount?.name ||
-                        log.admin?.name ||
-                        log.user?.name ||
-                        "-";
-                      const peran =
-                        log.actor_type ||
-                        log.adminAccount?.role ||
-                        (log.user ? "pegawai" : "");
-                      return (
-                        <tr
-                          key={log.id}
-                          className="border-t border-gray-100 hover:bg-gray-50 transition-colors"
-                        >
-                          <td className="px-4 py-3 whitespace-nowrap font-semibold text-gray-700">
-                            {formatWaktu(log.created_at)}
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="font-bold text-gray-800">
-                              {aktor}
-                            </div>
-                            {peran && (
-                              <div className="text-xs text-gray-400 font-semibold capitalize">
-                                {peran}
-                              </div>
-                            )}
-                          </td>
-                          <td className="px-4 py-3">
-                            <span
-                              className={`inline-block px-2 py-0.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wide ${actionBadgeClass(log.action)}`}
-                            >
-                              {ACTION_LABELS[log.action] || log.action}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 text-gray-600 font-semibold">
-                            {log.description || "-"}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {logs.length > 0 && (
-              <Pagination
-                page={page}
-                limit={PAGE_SIZE}
-                total={total}
-                onPageChange={setPage}
-              />
+              <>
+                <Table
+                  columns={columns}
+                  rows={logs}
+                  rowKey={(log) => log.id}
+                  renderMobileRow={renderMobileRow}
+                  cardBreakpoint="md"
+                />
+                <div className="border-t border-border px-4 sm:px-5">
+                  <Pagination
+                    page={page}
+                    limit={PAGE_SIZE}
+                    total={total}
+                    onPageChange={setPage}
+                  />
+                </div>
+              </>
             )}
           </div>
-        </>
+        </div>
       )}
-    </div>
+    </section>
   );
 }

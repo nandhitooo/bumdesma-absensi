@@ -7,9 +7,17 @@ import {
 import AktivitasLogCard from "../components/AktivitasLogCard";
 import BackupCard from "../components/BackupCard";
 import AdminPasswordModal from "../components/AdminPasswordModal";
+import Panel from "../components/Panel";
+import Button from "../components/Button";
+import Table from "../components/Table";
+import StatusBadge from "../components/StatusBadge";
 import api, { getErrorMessage, FILE_BASE_URL } from "../lib/api";
 import { useAuth } from "../context/useAuth";
 import { useModal } from "../context/useModal";
+
+const inputClass =
+  "h-9 w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary disabled:bg-background disabled:text-muted";
+const labelClass = "mb-1 block text-xs font-medium text-text-2";
 
 function ModalWrapper({
   title,
@@ -21,26 +29,22 @@ function ModalWrapper({
   savingLabel = "Menyimpan...",
 }) {
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl">
-        <h2 className="text-lg font-extrabold text-gray-800 mb-4">{title}</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+      <div className="w-full max-w-sm rounded-panel border border-border bg-surface p-5 shadow-overlay">
+        <h2 className="mb-4 text-base font-semibold text-text">{title}</h2>
         {children}
-        <div className="flex gap-3 mt-5">
-          <button
-            onClick={onSave}
-            disabled={saving}
-            className="flex-1 py-2.5 rounded-xl text-white font-bold text-sm hover:opacity-90 disabled:opacity-60"
-            style={{ backgroundColor: "#1a7a1a" }}
-          >
+        <div className="mt-5 flex gap-2">
+          <Button onClick={onSave} disabled={saving} className="flex-1">
             {saving ? savingLabel : saveLabel}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="secondary"
             onClick={onClose}
             disabled={saving}
-            className="flex-1 py-2.5 rounded-xl text-gray-600 font-bold text-sm bg-gray-100 hover:bg-gray-200 disabled:opacity-60"
+            className="flex-1"
           >
             Batal
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -68,29 +72,25 @@ function JadwalKerjaModal({ schedule, dayLabel, onClose, onSaved }) {
     >
       <div className="flex flex-col gap-3">
         <div>
-          <label className="text-xs font-bold text-gray-500 mb-1 block">
-            Jam Masuk
-          </label>
+          <label className={labelClass}>Jam Masuk</label>
           <input
             type="time"
             value={masuk}
             onChange={(e) => setMasuk(e.target.value)}
-            className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+            className={inputClass}
           />
         </div>
         <div>
-          <label className="text-xs font-bold text-gray-500 mb-1 block">
-            Jam Pulang
-          </label>
+          <label className={labelClass}>Jam Pulang</label>
           <input
             type="time"
             value={pulang}
             onChange={(e) => setPulang(e.target.value)}
-            className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+            className={inputClass}
           />
         </div>
         <div>
-          <label className="text-xs font-bold text-gray-500 mb-1 block">
+          <label className={labelClass}>
             Toleransi Keterlambatan (menit)
           </label>
           <input
@@ -98,7 +98,7 @@ function JadwalKerjaModal({ schedule, dayLabel, onClose, onSaved }) {
             min="0"
             value={toleransi}
             onChange={(e) => setToleransi(e.target.value)}
-            className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+            className={inputClass}
           />
         </div>
       </div>
@@ -140,23 +140,19 @@ function LokasiModal({ settings, onClose, onSaved }) {
     >
       <div className="flex flex-col gap-3">
         <div>
-          <label className="text-xs font-bold text-gray-500 mb-1 block">
-            Latitude
-          </label>
+          <label className={labelClass}>Latitude</label>
           <input
             value={lat}
             onChange={(e) => setLat(e.target.value)}
-            className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+            className={inputClass}
           />
         </div>
         <div>
-          <label className="text-xs font-bold text-gray-500 mb-1 block">
-            Longitude
-          </label>
+          <label className={labelClass}>Longitude</label>
           <input
             value={lng}
             onChange={(e) => setLng(e.target.value)}
-            className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+            className={inputClass}
           />
         </div>
       </div>
@@ -194,17 +190,15 @@ function RadiusModal({ settings, onClose, onSaved }) {
       saving={false}
     >
       <div>
-        <label className="text-xs font-bold text-gray-500 mb-1 block">
-          Radius (meter)
-        </label>
+        <label className={labelClass}>Radius (meter)</label>
         <input
           type="number"
           min="1"
           value={radius}
           onChange={(e) => setRadius(e.target.value)}
-          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+          className={inputClass}
         />
-        <p className="text-xs text-gray-400 font-semibold mt-2">
+        <p className="mt-2 text-xs text-text-2">
           Pegawai hanya bisa absen jika berada dalam radius ini dari titik
           koordinat kantor.
         </p>
@@ -271,21 +265,21 @@ function PasswordModal({ onClose }) {
           placeholder="Password Lama"
           value={form.old}
           onChange={(e) => setForm({ ...form, old: e.target.value })}
-          className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+          className={inputClass}
         />
         <input
           type="password"
           placeholder="Password Baru"
           value={form.new}
           onChange={(e) => setForm({ ...form, new: e.target.value })}
-          className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+          className={inputClass}
         />
         <input
           type="password"
           placeholder="Konfirmasi Password"
           value={form.confirm}
           onChange={(e) => setForm({ ...form, confirm: e.target.value })}
-          className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+          className={inputClass}
         />
       </div>
     </ModalWrapper>
@@ -340,22 +334,22 @@ function UpdateUsernameModal({ onClose }) {
         <input
           value={user?.username ?? ""}
           disabled
-          className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-100 text-gray-400 outline-none"
+          className={inputClass}
         />
         <input
           placeholder="Username Baru"
           value={form.username}
           onChange={(e) => setForm({ ...form, username: e.target.value })}
-          className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+          className={inputClass}
         />
         <input
           type="password"
           placeholder="Konfirmasi Password"
           value={form.password}
           onChange={(e) => setForm({ ...form, password: e.target.value })}
-          className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+          className={inputClass}
         />
-        <p className="text-xs text-gray-400 font-semibold">
+        <p className="text-xs text-text-2">
           Username 4-50 karakter, hanya huruf, angka, titik, garis bawah, dan
           tanda hubung.
         </p>
@@ -380,7 +374,7 @@ function GenerateQrModal({ hasExisting, onClose, onSaved }) {
       saveLabel={hasExisting ? "Regenerasi Sekarang" : "Generate Sekarang"}
       savingLabel="Memproses..."
     >
-      <p className="text-sm text-gray-600 font-semibold leading-relaxed">
+      <p className="text-sm leading-relaxed text-text-2">
         {hasExisting
           ? "QR Code yang lama akan otomatis dinonaktifkan dan diganti dengan yang baru. Pastikan gambar QR yang tercetak di kantor segera diganti setelah ini, karena QR Code lama tidak lagi bisa dipakai untuk absen."
           : "Sistem akan membuat QR Code statis untuk titik absensi kantor. QR Code ini berlaku selamanya dan dapat dicetak untuk dipasang di kantor."}
@@ -482,55 +476,50 @@ function HariLiburModal({ existing, editData, editIndex, onClose, onSaved }) {
       saving={false}
     >
       <div className="flex flex-col gap-3">
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="text-xs font-bold text-gray-500 mb-1 block">
-              Tanggal Mulai
-            </label>
-            <IndonesianDatePicker
-              value={mulai}
-              onChange={(val) => {
-                setMulai(val);
-                // Jaga agar tanggal selesai tidak pernah lebih awal dari
-                // tanggal mulai yang baru dipilih.
-                if (!selesai || selesai < val) setSelesai(val);
-              }}
-            />
-          </div>
-          <div>
-            <label className="text-xs font-bold text-gray-500 mb-1 block">
-              Tanggal Selesai
-            </label>
-            <IndonesianDatePicker
-              value={selesai}
-              minISO={mulai || undefined}
-              onChange={setSelesai}
-            />
-          </div>
+        <div>
+          <label className={labelClass}>Tanggal Mulai</label>
+          <IndonesianDatePicker
+            value={mulai}
+            onChange={(val) => {
+              setMulai(val);
+              // Jaga agar tanggal selesai tidak pernah lebih awal dari
+              // tanggal mulai yang baru dipilih.
+              if (!selesai || selesai < val) setSelesai(val);
+            }}
+          />
+        </div>
+        <div>
+          <label className={labelClass}>Tanggal Selesai</label>
+          <IndonesianDatePicker
+            value={selesai}
+            minISO={mulai || undefined}
+            onChange={setSelesai}
+          />
         </div>
 
         <div>
-          <label className="text-xs font-bold text-gray-500 mb-1 block">
-            Keterangan
-          </label>
+          <label className={labelClass}>Keterangan</label>
           <input
             value={keterangan}
             onChange={(e) => setKeterangan(e.target.value)}
             placeholder="Contoh: Cuti Bersama Hari Raya Idul Fitri"
-            className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+            className={inputClass}
           />
         </div>
 
         {mulai && selesai && selesai >= mulai && (
-          <div className="rounded-xl bg-green-50 border border-green-100 px-4 py-3 flex items-start gap-3">
-            <i className="fa-solid fa-calendar-check text-green-700 mt-0.5"></i>
+          <div className="flex items-start gap-2.5 rounded-control border border-border bg-background px-3 py-2.5">
+            <i
+              className="fa-solid fa-calendar-check mt-0.5 text-primary"
+              aria-hidden="true"
+            ></i>
             <div>
-              <div className="text-sm font-extrabold text-green-800">
+              <div className="text-sm font-medium text-text tabular-nums">
                 {mulai === selesai
                   ? formatTanggal(mulai)
                   : `${formatTanggal(mulai)} — ${formatTanggal(selesai)}`}
               </div>
-              <div className="text-xs font-semibold text-green-600 mt-0.5">
+              <div className="mt-0.5 text-xs text-text-2">
                 {jumlahHariLibur(mulai, selesai)} hari libur · pegawai tidak
                 dapat absensi pada rentang ini
               </div>
@@ -538,7 +527,7 @@ function HariLiburModal({ existing, editData, editIndex, onClose, onSaved }) {
           </div>
         )}
 
-        <p className="text-xs text-gray-400 font-semibold">
+        <p className="text-xs text-text-2">
           Untuk hari libur satu hari, isi tanggal mulai dan tanggal selesai
           dengan tanggal yang sama.
         </p>
@@ -813,59 +802,140 @@ export default function Pengaturan() {
     })
     .sort((a, b) => a.tanggal_mulai.localeCompare(b.tanggal_mulai));
 
-  return (
-    <div className="flex-1 flex flex-col bg-gray-100 min-h-screen">
-      <Topbar title="Pengaturan" />
-      <div className="p-6">
-        {loading ? (
-          <div className="mb-8 text-center text-sm font-semibold text-gray-500">
-            Memuat info sistem...
+  const holidayFilterActive =
+    holidayFilterMonth || holidayFilterYear || holidayFilterStatus !== "semua";
+
+  const renderJadwalAction = (ws) =>
+    isAdmin ? (
+      <Button
+        variant="row"
+        size="xs"
+        onClick={() => setActiveModal(`jadwal-${ws.day_type}`)}
+      >
+        <i className="fa-solid fa-pen text-[11px]" aria-hidden="true"></i>
+        Edit
+      </Button>
+    ) : null;
+
+  const workColumns = [
+    {
+      key: "label",
+      header: "Jadwal",
+      mobile: "primary",
+      render: (ws) => (
+        <span className="font-medium text-text">{ws.label}</span>
+      ),
+    },
+    {
+      key: "masuk",
+      header: "Masuk",
+      className: "whitespace-nowrap text-text-2 tabular-nums",
+      render: (ws) => ws.start_time?.slice(0, 5),
+    },
+    {
+      key: "pulang",
+      header: "Pulang",
+      className: "whitespace-nowrap text-text-2 tabular-nums",
+      render: (ws) => ws.end_time?.slice(0, 5),
+    },
+    {
+      key: "toleransi",
+      header: "Toleransi",
+      className: "whitespace-nowrap text-text-2 tabular-nums",
+      render: (ws) => `${ws.late_tolerance_minutes} menit`,
+    },
+    {
+      key: "status",
+      header: "Status",
+      mobile: "hidden",
+      className: "whitespace-nowrap",
+      render: (ws) => (
+        <StatusBadge tone={ws.is_active ? "success" : "neutral"}>
+          {ws.is_active ? "Aktif" : "Nonaktif"}
+        </StatusBadge>
+      ),
+    },
+    ...(isAdmin
+      ? [
+          {
+            key: "aksi",
+            header: "",
+            mobile: "hidden",
+            className: "whitespace-nowrap text-right",
+            render: renderJadwalAction,
+          },
+        ]
+      : []),
+  ];
+
+  const renderWorkMobileRow = (ws) => (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-sm font-medium text-text">{ws.label}</div>
+          <div className="mt-0.5 text-xs text-text-2 tabular-nums">
+            {ws.start_time?.slice(0, 5)} - {ws.end_time?.slice(0, 5)} ·
+            Toleransi {ws.late_tolerance_minutes} menit
           </div>
+        </div>
+        <StatusBadge tone={ws.is_active ? "success" : "neutral"}>
+          {ws.is_active ? "Aktif" : "Nonaktif"}
+        </StatusBadge>
+      </div>
+      {isAdmin && (
+        <div className="flex justify-end">{renderJadwalAction(ws)}</div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="flex-1 flex flex-col bg-background min-h-screen min-w-0">
+      <Topbar title="Pengaturan" />
+      <div className="p-4 md:p-6 flex flex-col gap-4 md:gap-5 min-w-0">
+        {loading ? (
+          <Panel>
+            <p className="py-2 text-center text-sm text-text-2">
+              <i
+                className="fa-solid fa-spinner fa-spin mr-2"
+                aria-hidden="true"
+              ></i>
+              Memuat info sistem...
+            </p>
+          </Panel>
         ) : (
-          <div className="mb-8 flex flex-col gap-4">
-            <h2 className="text-lg font-extrabold text-gray-800">
-              Info Sistem
-            </h2>
+          <div className="flex flex-col gap-4 min-w-0">
+            <h2 className="text-base font-semibold text-text">Info Sistem</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-white rounded-2xl shadow-sm p-5">
-                <div className="flex items-center gap-2 mb-3 text-gray-700 font-extrabold">
-                  <i className="fa-solid fa-satellite-dish text-green-700"></i>{" "}
-                  Radius Geofencing
-                </div>
-                <div className="text-3xl font-extrabold text-gray-800">
+              <Panel title="Radius Geofencing">
+                <div className="text-display font-semibold text-text tabular-nums">
                   {settings.geofence_radius_meters ?? "-"}{" "}
-                  <span className="text-base font-bold text-gray-400">
+                  <span className="text-sm font-normal text-text-2">
                     meter
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 font-semibold mt-2">
+                <p className="mt-2 text-xs text-text-2">
                   Pegawai hanya bisa melakukan absensi jika berada dalam radius
                   ini dari titik kantor.
                 </p>
-              </div>
+              </Panel>
 
-              <div className="bg-white rounded-2xl shadow-sm p-5">
-                <div className="flex items-center gap-2 mb-3 text-gray-700 font-extrabold">
-                  <i className="fa-solid fa-location-dot text-green-700"></i>{" "}
-                  Koordinat Kantor
+              <Panel title="Koordinat Kantor">
+                <div className="flex flex-col gap-1 text-sm text-text tabular-nums">
+                  <div>
+                    <span className="text-text-2">Latitude:</span> {lat ?? "-"}
+                  </div>
+                  <div>
+                    <span className="text-text-2">Longitude:</span>{" "}
+                    {lng ?? "-"}
+                  </div>
                 </div>
-                <div className="text-sm font-bold text-gray-800">
-                  Latitude: {lat ?? "-"}
-                </div>
-                <div className="text-sm font-bold text-gray-800">
-                  Longitude: {lng ?? "-"}
-                </div>
-              </div>
+              </Panel>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm p-5">
-              <div className="flex items-center gap-2 mb-3 text-gray-700 font-extrabold">
-                <i className="fa-solid fa-map-location-dot text-green-700"></i>{" "}
-                Lokasi Kantor
-              </div>
+            <Panel title="Lokasi Kantor">
               {mapsSrc ? (
-                <div className="rounded-xl overflow-hidden border border-gray-200">
+                <div className="overflow-hidden rounded-control border border-border">
                   <iframe
                     title="Lokasi Kantor"
                     src={mapsSrc}
@@ -877,220 +947,173 @@ export default function Pengaturan() {
                   ></iframe>
                 </div>
               ) : (
-                <p className="text-sm text-gray-500 font-semibold">
+                <p className="text-sm text-text-2">
                   Koordinat kantor belum diatur.
                 </p>
               )}
-            </div>
+            </Panel>
 
             {/* Jam Kerja - setiap baris punya tombol edit sendiri-sendiri */}
-            <div className="bg-white rounded-2xl shadow-sm p-5">
-              <div className="flex items-center gap-2 mb-3 text-gray-700 font-extrabold">
-                <i className="fa-solid fa-business-time text-green-700"></i> Jam
-                Kerja
-              </div>
+            <Panel title="Jam Kerja" bodyClassName="">
               {!settingsData?.workSchedules?.length ? (
-                <p className="text-sm text-gray-500 font-semibold">
+                <p className="px-4 py-4 text-sm text-text-2 sm:px-5">
                   Belum ada jadwal kerja.
                 </p>
               ) : (
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-gray-100 text-left text-gray-500 font-bold">
-                      <th className="py-2 pr-3">Jadwal</th>
-                      <th className="py-2 pr-3">Masuk</th>
-                      <th className="py-2 pr-3">Pulang</th>
-                      <th className="py-2 pr-3">Toleransi</th>
-                      <th className="py-2 pr-3">Status</th>
-                      <th className="py-2"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {settingsData.workSchedules.map((ws) => (
-                      <tr
-                        key={ws.id}
-                        className="border-b border-gray-50 last:border-0"
-                      >
-                        <td className="py-2 pr-3 font-extrabold text-gray-800">
-                          {ws.label}
-                        </td>
-                        <td className="py-2 pr-3 font-semibold text-gray-700">
-                          {ws.start_time?.slice(0, 5)}
-                        </td>
-                        <td className="py-2 pr-3 font-semibold text-gray-700">
-                          {ws.end_time?.slice(0, 5)}
-                        </td>
-                        <td className="py-2 pr-3 font-semibold text-gray-700">
-                          {ws.late_tolerance_minutes} menit
-                        </td>
-                        <td className="py-2 pr-3">
-                          <span
-                            className={`px-2 py-0.5 rounded-lg text-xs font-bold ${ws.is_active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-400"}`}
-                          >
-                            {ws.is_active ? "Aktif" : "Nonaktif"}
-                          </span>
-                        </td>
-                        <td className="py-2">
-                          {isAdmin && (
-                            <button
-                              onClick={() =>
-                                setActiveModal(`jadwal-${ws.day_type}`)
-                              }
-                              className="px-3 py-1 rounded-lg text-xs font-bold text-white bg-blue-500 hover:bg-blue-600 transition-all"
-                            >
-                              edit
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <Table
+                  columns={workColumns}
+                  rows={settingsData.workSchedules}
+                  rowKey={(ws) => ws.id}
+                  renderMobileRow={renderWorkMobileRow}
+                  cardBreakpoint="md"
+                />
               )}
-            </div>
+            </Panel>
 
             {/* QR Code Absensi */}
-            <div className="bg-white rounded-2xl shadow-sm p-5">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2 text-gray-700 font-extrabold">
-                  <i className="fa-solid fa-qrcode text-green-700"></i> QR Code
-                  Absensi
-                </div>
-                {isAdmin && (
-                  <button
+            <Panel
+              title="QR Code Absensi"
+              actions={
+                isAdmin && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => setActiveModal("qr")}
-                    className="px-4 py-2 rounded-xl text-white font-bold text-xs hover:opacity-90"
-                    style={{ backgroundColor: "#1a7a1a" }}
                   >
                     {qr ? "Regenerasi QR Code" : "Generate QR Code"}
-                  </button>
-                )}
-              </div>
-
+                  </Button>
+                )
+              }
+            >
               {qrLoading ? (
-                <p className="text-sm text-gray-500 font-semibold">
+                <p className="text-sm text-text-2">
+                  <i
+                    className="fa-solid fa-spinner fa-spin mr-2"
+                    aria-hidden="true"
+                  ></i>
                   Memuat QR Code...
                 </p>
               ) : qr ? (
-                <div className="flex flex-col items-center gap-4 py-2">
-                  <div className="p-4 border border-gray-200 rounded-xl">
+                <div className="flex flex-col items-center gap-3 py-2">
+                  <div className="rounded-control border border-border bg-surface p-3">
                     <img
                       src={`${FILE_BASE_URL}${qr.image_path}`}
                       alt="QR Code Absensi"
-                      className="w-56 h-56 object-contain"
+                      className="h-56 w-56 object-contain"
                     />
                   </div>
-                  <p className="text-xs text-gray-400 font-semibold">
+                  <p className="text-xs text-text-2 tabular-nums">
                     Dibuat {new Date(qr.generated_at).toLocaleString("id-ID")}
                   </p>
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={handlePrintQr}
-                    className="px-5 py-2.5 rounded-xl text-white font-bold text-sm flex items-center gap-2 hover:opacity-90 bg-blue-600"
                   >
-                    <i className="fa-solid fa-print"></i> Cetak QR Code
-                  </button>
+                    <i className="fa-solid fa-print" aria-hidden="true"></i>
+                    Cetak QR Code
+                  </Button>
                 </div>
               ) : (
-                <p className="text-sm text-gray-500 font-semibold">
+                <p className="text-sm text-text-2">
                   Belum ada QR Code yang di-generate. Klik "Generate QR Code"
                   untuk membuatnya, lalu cetak dan pasang di kantor.
                 </p>
               )}
-            </div>
+            </Panel>
 
             {/* Hari Libur Nasional */}
-            <div className="bg-white rounded-2xl shadow-sm p-5">
-              <div className="flex items-center justify-between mb-3 flex-wrap gap-3">
-                <div className="flex items-center gap-2 text-gray-700 font-extrabold">
-                  <i className="fa-solid fa-calendar-day text-green-700"></i>{" "}
+            <Panel
+              title={
+                <span className="flex flex-wrap items-center gap-2">
                   Hari Libur Nasional
                   {holidays.length > 0 && (
-                    <span className="text-xs font-extrabold bg-green-100 text-green-700 rounded-full px-2 py-0.5">
+                    <StatusBadge tone="neutral" dot={false}>
                       {holidays.length}
-                    </span>
+                    </StatusBadge>
                   )}
-                </div>
-                {isAdmin && (
-                  <button
+                </span>
+              }
+              actions={
+                isAdmin && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => openHolidayModal(null)}
-                    className="px-4 py-2 rounded-xl text-white font-bold text-xs flex items-center gap-1.5 hover:opacity-90"
-                    style={{ backgroundColor: "#1a7a1a" }}
                   >
-                    <i className="fa-solid fa-plus"></i> Tambah Hari Libur
-                  </button>
-                )}
-              </div>
-
+                    <i className="fa-solid fa-plus" aria-hidden="true"></i>
+                    Tambah Hari Libur
+                  </Button>
+                )
+              }
+              bodyClassName="p-4 sm:p-5 flex flex-col gap-4"
+            >
               {/* Filter bulan & status */}
-              <div className="flex items-center gap-2 mb-4 flex-wrap">
-                <label className="text-xs font-bold text-gray-500">
-                  Filter Bulan:
-                </label>
-                <div className="w-44">
-                  <IndonesianMonthPicker
-                    value={holidayFilterMonth}
-                    onChange={setHolidayFilterMonth}
-                  />
+              <div className="flex flex-wrap items-end gap-2">
+                <div className="flex flex-col">
+                  <label className={labelClass}>Filter Bulan:</label>
+                  <div className="w-44">
+                    <IndonesianMonthPicker
+                      value={holidayFilterMonth}
+                      onChange={setHolidayFilterMonth}
+                    />
+                  </div>
                 </div>
-                <label className="text-xs font-bold text-gray-500">
-                  Filter Tahun:
-                </label>
-                <select
-                  value={holidayFilterYear}
-                  onChange={(e) => setHolidayFilterYear(e.target.value)}
-                  className="px-3 py-1.5 border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 outline-none focus:ring-2 focus:ring-green-400"
-                >
-                  <option value="">Semua Tahun</option>
-                  {holidayYears.map((y) => (
-                    <option key={y} value={y}>
-                      {y}
-                    </option>
-                  ))}
-                </select>
-                <label className="text-xs font-bold text-gray-500 ml-2">
-                  Status:
-                </label>
-                <select
-                  value={holidayFilterStatus}
-                  onChange={(e) => setHolidayFilterStatus(e.target.value)}
-                  className="px-3 py-1.5 border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 outline-none focus:ring-2 focus:ring-green-400"
-                >
-                  <option value="semua">Semua</option>
-                  <option value="akan-datang">Akan Datang</option>
-                  <option value="selesai">Selesai</option>
-                </select>
-                {(holidayFilterMonth ||
-                  holidayFilterYear ||
-                  holidayFilterStatus !== "semua") && (
-                  <button
+                <div className="flex flex-col">
+                  <label className={labelClass}>Filter Tahun:</label>
+                  <select
+                    value={holidayFilterYear}
+                    onChange={(e) => setHolidayFilterYear(e.target.value)}
+                    className="h-9 rounded-control border border-border bg-surface px-3 text-sm text-text"
+                  >
+                    <option value="">Semua Tahun</option>
+                    {holidayYears.map((y) => (
+                      <option key={y} value={y}>
+                        {y}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex flex-col">
+                  <label className={labelClass}>Status:</label>
+                  <select
+                    value={holidayFilterStatus}
+                    onChange={(e) => setHolidayFilterStatus(e.target.value)}
+                    className="h-9 rounded-control border border-border bg-surface px-3 text-sm text-text"
+                  >
+                    <option value="semua">Semua</option>
+                    <option value="akan-datang">Akan Datang</option>
+                    <option value="selesai">Selesai</option>
+                  </select>
+                </div>
+                {holidayFilterActive && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => {
                       setHolidayFilterMonth("");
                       setHolidayFilterYear("");
                       setHolidayFilterStatus("semua");
                     }}
-                    className="text-xs font-bold text-gray-400 hover:text-gray-600"
                   >
                     Reset
-                  </button>
+                  </Button>
                 )}
               </div>
 
               {filteredHolidays.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-8 text-center">
-                  <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-3">
-                    <i className="fa-solid fa-umbrella-beach text-gray-400"></i>
-                  </div>
-                  <p className="text-sm font-bold text-gray-500">
-                    {holidayFilterMonth ||
-                    holidayFilterYear ||
-                    holidayFilterStatus !== "semua"
+                <div className="py-6 text-center">
+                  <i
+                    className="fa-solid fa-umbrella-beach text-2xl text-muted/60 mb-2"
+                    aria-hidden="true"
+                  ></i>
+                  <p className="text-sm text-text-2">
+                    {holidayFilterActive
                       ? "Tidak ada hari libur yang cocok dengan filter."
                       : "Belum ada hari libur yang ditetapkan."}
                   </p>
-                  <p className="text-xs text-gray-400 font-semibold mt-1">
-                    {holidayFilterMonth ||
-                    holidayFilterYear ||
-                    holidayFilterStatus !== "semua"
+                  <p className="mt-1 text-xs text-text-2">
+                    {holidayFilterActive
                       ? "Coba ubah bulan/tahun/status atau reset filter."
                       : isAdmin
                         ? 'Klik "Tambah Hari Libur" untuk menetapkan tanggal libur.'
@@ -1098,7 +1121,7 @@ export default function Pengaturan() {
                   </p>
                 </div>
               ) : (
-                <div className="flex flex-col gap-2.5">
+                <div className="flex flex-col divide-y divide-border rounded-control border border-border">
                   {filteredHolidays.map((h, i) => {
                     const isSingleDay = h.tanggal_mulai === h.tanggal_selesai;
                     // Hari libur yang tanggal selesainya sudah lewat tidak
@@ -1114,14 +1137,9 @@ export default function Pengaturan() {
                       : isUpcoming
                         ? "Akan Datang"
                         : "Selesai";
-                    const statusClass = isOngoing
-                      ? "bg-green-600 text-white"
-                      : isUpcoming
-                        ? "bg-green-50 text-green-700 border border-green-200"
-                        : "bg-gray-100 text-gray-400";
 
                     // Badge tanggal: angka hari + singkatan bulan dari
-                    // tanggal mulai, abu-abu kalau sudah jadi riwayat.
+                    // tanggal mulai, redup kalau sudah jadi riwayat.
                     const mulaiDate = new Date(`${h.tanggal_mulai}T00:00:00`);
                     const dayNumber = Number.isNaN(mulaiDate.getTime())
                       ? "-"
@@ -1139,45 +1157,37 @@ export default function Pengaturan() {
                     return (
                       <div
                         key={`${h.tanggal_mulai}-${h.tanggal_selesai}-${i}`}
-                        className={`flex items-center gap-4 px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 transition-colors flex-wrap ${
-                          isUpcoming
-                            ? "hover:border-green-200 hover:bg-green-50/50"
-                            : "opacity-75"
+                        className={`flex flex-wrap items-center gap-3 px-3 py-3 sm:px-4 ${
+                          isUpcoming ? "" : "opacity-70"
                         }`}
                       >
-                        <div
-                          className={`flex flex-col items-center justify-center w-14 h-14 rounded-xl shrink-0 ${
-                            isUpcoming ? "bg-green-100" : "bg-gray-200/70"
-                          }`}
-                        >
-                          <span
-                            className={`text-[10px] font-extrabold uppercase ${
-                              isUpcoming ? "text-green-700" : "text-gray-400"
-                            }`}
-                          >
+                        <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-control border border-border bg-background">
+                          <span className="text-[11px] font-medium text-text-2">
                             {monthShort}
                           </span>
-                          <span
-                            className={`text-xl font-extrabold leading-none ${
-                              isUpcoming ? "text-green-800" : "text-gray-500"
-                            }`}
-                          >
+                          <span className="text-lg font-semibold leading-none text-text tabular-nums">
                             {dayNumber}
                           </span>
                         </div>
 
-                        <div className="flex-1 min-w-[180px]">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-extrabold text-gray-800">
+                        <div className="min-w-0 flex-1 basis-40">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-medium text-text">
                               {h.keterangan || "Hari Libur"}
                             </span>
-                            <span
-                              className={`text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-lg ${statusClass}`}
+                            <StatusBadge
+                              tone={
+                                isOngoing
+                                  ? "success"
+                                  : isUpcoming
+                                    ? "info"
+                                    : "neutral"
+                              }
                             >
                               {statusLabel}
-                            </span>
+                            </StatusBadge>
                           </div>
-                          <div className="text-xs font-semibold text-gray-500 mt-0.5">
+                          <div className="mt-0.5 text-xs text-text-2 tabular-nums">
                             {rentangTeks} ·{" "}
                             {jumlahHariLibur(
                               h.tanggal_mulai,
@@ -1188,19 +1198,25 @@ export default function Pengaturan() {
                         </div>
 
                         {isAdmin && isUpcoming && (
-                          <div className="flex gap-2">
-                            <button
+                          <div className="flex items-center gap-1">
+                            <Button
+                              variant="row"
+                              size="xs"
                               onClick={() => openHolidayModal(h)}
-                              className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-blue-500 hover:bg-blue-600 transition-all flex items-center gap-1"
                             >
-                              <i className="fa-solid fa-pen"></i> edit
-                            </button>
-                            <button
+                              <i
+                                className="fa-solid fa-pen text-[11px]"
+                                aria-hidden="true"
+                              ></i>
+                              Edit
+                            </Button>
+                            <Button
+                              variant="rowDanger"
+                              size="xs"
                               onClick={() => handleDeleteHoliday(h)}
-                              className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-red-500 hover:bg-red-600 transition-all flex items-center gap-1"
                             >
-                              <i className="fa-solid fa-trash"></i> hapus
-                            </button>
+                              Hapus
+                            </Button>
                           </div>
                         )}
                       </div>
@@ -1209,42 +1225,34 @@ export default function Pengaturan() {
                 </div>
               )}
 
-              <p className="text-xs text-gray-400 font-semibold mt-3">
+              <p className="text-xs text-text-2">
                 Pegawai tidak dapat melakukan absensi pada tanggal yang termasuk
                 dalam rentang hari libur.
               </p>
-            </div>
+            </Panel>
           </div>
         )}
 
         {/* Backup data sistem (admin saja) */}
-        <div className="mb-4">
-          <BackupCard />
-        </div>
+        <BackupCard />
 
         {/* Log aktivitas sistem (admin saja, expand/collapse) */}
-        <div className="mb-8">
-          <AktivitasLogCard />
-        </div>
+        <AktivitasLogCard />
 
-        <h2 className="text-lg font-extrabold text-gray-800 mb-4">
-          Ubah Pengaturan
-        </h2>
-        <div className="flex gap-4 flex-wrap">
-          {cards.map((c) => (
-            <button
-              key={c.id}
-              onClick={() => setActiveModal(c.id)}
-              className="w-36 h-36 rounded-2xl text-white flex flex-col items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all shadow-sm"
-              style={{ backgroundColor: "#1a7a1a" }}
-            >
-              <i className={`fa-solid ${c.icon} text-3xl`}></i>
-              <span className="font-extrabold text-sm text-center leading-tight">
+        <Panel title="Ubah Pengaturan">
+          <div className="flex flex-wrap gap-2">
+            {cards.map((c) => (
+              <Button
+                key={c.id}
+                variant="secondary"
+                onClick={() => setActiveModal(c.id)}
+              >
+                <i className={`fa-solid ${c.icon}`} aria-hidden="true"></i>
                 {c.label}
-              </span>
-            </button>
-          ))}
-        </div>
+              </Button>
+            ))}
+          </div>
+        </Panel>
       </div>
 
       {activeModal === "lokasi" && (

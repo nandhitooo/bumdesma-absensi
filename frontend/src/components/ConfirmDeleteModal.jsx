@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Button from "./Button";
 
 export default function ConfirmDeleteModal({
   title = "Konfirmasi Hapus",
@@ -12,16 +13,19 @@ export default function ConfirmDeleteModal({
   const matched = typed.trim() === confirmText;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl">
-        <div className="flex items-center gap-2 mb-2 text-red-600">
-          <i className="fa-solid fa-triangle-exclamation text-xl"></i>
-          <h2 className="text-lg font-extrabold text-gray-800">{title}</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+      <div className="w-full max-w-sm rounded-panel border border-border bg-surface p-5 shadow-overlay">
+        <div className="mb-2 flex items-center gap-2">
+          <i
+            className="fa-solid fa-triangle-exclamation text-danger"
+            aria-hidden="true"
+          ></i>
+          <h2 className="text-base font-semibold text-text">{title}</h2>
         </div>
-        <p className="text-sm text-gray-600 font-semibold mb-4">{message}</p>
-        <p className="text-xs text-gray-500 font-semibold mb-1.5">
+        <p className="mb-4 text-sm text-text-2">{message}</p>
+        <p className="mb-1.5 text-xs text-text-2">
           Ketik{" "}
-          <span className="font-extrabold text-gray-800">"{confirmText}"</span>{" "}
+          <span className="font-medium text-text">"{confirmText}"</span>{" "}
           untuk konfirmasi:
         </p>
         <input
@@ -31,25 +35,27 @@ export default function ConfirmDeleteModal({
           onKeyDown={(e) => {
             if (e.key === "Enter" && matched && !loading) onConfirm();
           }}
-          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-red-400 mb-4"
+          className="mb-4 h-9 w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary"
           placeholder={confirmText}
           autoComplete="off"
         />
-        <div className="flex gap-3">
-          <button
+        <div className="flex gap-2">
+          <Button
+            variant="danger"
             onClick={onConfirm}
             disabled={!matched || loading}
-            className="flex-1 py-2.5 rounded-xl text-white font-bold text-sm bg-red-500 hover:bg-red-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+            className="flex-1"
           >
             {loading ? "Menghapus..." : "Hapus Permanen"}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="secondary"
             onClick={onCancel}
             disabled={loading}
-            className="flex-1 py-2.5 rounded-xl text-gray-600 font-bold text-sm bg-gray-100 hover:bg-gray-200 disabled:opacity-60"
+            className="flex-1"
           >
             Batal
-          </button>
+          </Button>
         </div>
       </div>
     </div>

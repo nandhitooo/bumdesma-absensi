@@ -1,5 +1,6 @@
 const VARIANTS = {
   primary: "bg-primary text-white hover:bg-primary/90",
+  danger: "bg-danger text-white hover:bg-danger/90",
   secondary:
     "bg-surface text-text border border-border hover:bg-background",
   ghost: "bg-transparent text-text-2 hover:bg-primary-soft hover:text-primary",

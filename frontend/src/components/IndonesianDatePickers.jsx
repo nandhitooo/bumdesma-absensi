@@ -165,26 +165,25 @@ export function IndonesianDatePicker({
         type="button"
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center justify-between gap-2 w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-left shadow-sm hover:border-green-300 transition-all disabled:opacity-60"
+        className="flex h-9 w-full items-center justify-between gap-2 rounded-control border border-border bg-surface px-3 text-left text-sm transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:bg-background disabled:text-muted"
       >
         <span
-          className={`text-sm font-semibold truncate ${
-            value ? "text-gray-700" : "text-gray-400"
-          }`}
+          className={`truncate ${value ? "text-text" : "text-muted"}`}
         >
           {label}
         </span>
         <i
-          className={`fa-solid fa-chevron-down text-xs text-gray-400 transition-transform shrink-0 ${
+          className={`fa-solid fa-chevron-down shrink-0 text-[11px] text-muted transition-transform ${
             open ? "rotate-180" : ""
           }`}
+          aria-hidden="true"
         ></i>
       </button>
 
       {open && (
-        <div className="absolute z-30 mt-2 bg-white rounded-2xl shadow-xl border border-gray-100 p-4 w-72">
+        <div className="absolute z-30 mt-1.5 w-72 max-w-[calc(100vw-2rem)] rounded-panel border border-border bg-surface p-3 shadow-overlay">
           {/* Header: navigasi bulan + tahun */}
-          <div className="flex items-center justify-between mb-3">
+          <div className="mb-3 flex items-center justify-between">
             <button
               type="button"
               onClick={() => {
@@ -195,15 +194,16 @@ export function IndonesianDatePicker({
                   setViewMonth((m) => m - 1);
                 }
               }}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-all"
+              aria-label="Bulan sebelumnya"
+              className="flex h-8 w-8 items-center justify-center rounded-control text-text-2 transition-colors hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
-              <i className="fa-solid fa-chevron-left text-xs"></i>
+              <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i>
             </button>
             <div className="flex items-center gap-1">
               <select
                 value={viewMonth}
                 onChange={(e) => setViewMonth(Number(e.target.value))}
-                className="text-sm font-extrabold text-gray-800 bg-transparent outline-none cursor-pointer"
+                className="cursor-pointer bg-transparent text-sm font-medium text-text"
               >
                 {BULAN.map((b, i) => (
                   <option key={b} value={i}>
@@ -214,7 +214,7 @@ export function IndonesianDatePicker({
               <select
                 value={viewYear}
                 onChange={(e) => setViewYear(Number(e.target.value))}
-                className="text-sm font-extrabold text-gray-800 bg-transparent outline-none cursor-pointer"
+                className="cursor-pointer bg-transparent text-sm font-medium text-text"
               >
                 {Array.from({ length: 12 }, (_, i) => new Date().getFullYear() + 5 - i).map(
                   (y) => (
@@ -235,18 +235,19 @@ export function IndonesianDatePicker({
                   setViewMonth((m) => m + 1);
                 }
               }}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-all"
+              aria-label="Bulan berikutnya"
+              className="flex h-8 w-8 items-center justify-center rounded-control text-text-2 transition-colors hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
-              <i className="fa-solid fa-chevron-right text-xs"></i>
+              <i className="fa-solid fa-chevron-right text-xs" aria-hidden="true"></i>
             </button>
           </div>
 
           {/* Nama hari, mulai Minggu */}
-          <div className="grid grid-cols-7 gap-1 mb-1">
+          <div className="mb-1 grid grid-cols-7 gap-1">
             {HARI.map((h) => (
               <div
                 key={h}
-                className="text-[10px] font-bold text-gray-400 text-center uppercase"
+                className="text-center text-xs font-medium text-muted"
               >
                 {h}
               </div>
@@ -270,14 +271,13 @@ export function IndonesianDatePicker({
                     onChange(iso);
                     setOpen(false);
                   }}
-                  className={`h-8 rounded-lg text-xs font-bold transition-all ${
+                  className={`h-8 rounded-control text-xs font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ${
                     isSelected
-                      ? "text-white"
+                      ? "bg-primary text-white"
                       : dis || outOfMonth
-                        ? "text-gray-300"
-                        : "text-gray-700 hover:bg-green-50"
-                  } ${isToday && !isSelected ? "ring-1 ring-green-300" : ""}`}
-                  style={isSelected ? { backgroundColor: "#1a7a1a" } : {}}
+                        ? "text-muted/50"
+                        : "text-text hover:bg-primary-soft"
+                  } ${isToday && !isSelected ? "ring-1 ring-primary ring-inset" : ""}`}
                 >
                   {d.getDate()}
                 </button>
@@ -328,68 +328,67 @@ export function IndonesianMonthPicker({
         type="button"
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center justify-between gap-2 w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-left shadow-sm hover:border-green-300 transition-all disabled:opacity-60"
+        className="flex h-9 w-full items-center justify-between gap-2 rounded-control border border-border bg-surface px-3 text-left text-sm transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:bg-background disabled:text-muted"
       >
         <span
-          className={`text-sm font-semibold truncate ${
-            value ? "text-gray-700" : "text-gray-400"
-          }`}
+          className={`truncate ${value ? "text-text" : "text-muted"}`}
         >
           {label}
         </span>
         <i
-          className={`fa-solid fa-chevron-down text-xs text-gray-400 transition-transform shrink-0 ${
+          className={`fa-solid fa-chevron-down shrink-0 text-[11px] text-muted transition-transform ${
             open ? "rotate-180" : ""
           }`}
+          aria-hidden="true"
         ></i>
       </button>
 
       {open && (
-        <div className="absolute z-30 mt-2 bg-white rounded-2xl shadow-xl border border-gray-100 p-4 w-72">
+        <div className="absolute z-30 mt-1.5 w-72 max-w-[calc(100vw-2rem)] rounded-panel border border-border bg-surface p-3 shadow-overlay">
           {/* Pilih tahun dulu */}
-          <div className="flex items-center justify-between mb-3">
+          <div className="mb-3 flex items-center justify-between">
             <button
               type="button"
               onClick={() => setYear((y) => y - 1)}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-all"
+              aria-label="Tahun sebelumnya"
+              className="flex h-8 w-8 items-center justify-center rounded-control text-text-2 transition-colors hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
-              <i className="fa-solid fa-chevron-left text-xs"></i>
+              <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i>
             </button>
-            <span className="text-sm font-extrabold text-gray-800">{year}</span>
+            <span className="text-sm font-medium text-text tabular-nums">{year}</span>
             <button
               type="button"
               onClick={() => setYear((y) => y + 1)}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-all"
+              aria-label="Tahun berikutnya"
+              className="flex h-8 w-8 items-center justify-center rounded-control text-text-2 transition-colors hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
-              <i className="fa-solid fa-chevron-right text-xs"></i>
+              <i className="fa-solid fa-chevron-right text-xs" aria-hidden="true"></i>
             </button>
           </div>
 
           {/* Grid bulan 4 kolom x 3 baris */}
-          <div className="grid grid-cols-4 gap-2">
-            {BULAN.map((b, i) => (
-              <button
-                key={b}
-                type="button"
-                onClick={() => {
-                  setMonth(i);
-                  onChange(`${year}-${String(i + 1).padStart(2, "0")}`);
-                  setOpen(false);
-                }}
-                className={`px-2 py-2 rounded-xl text-xs font-bold transition-all ${
-                  month === i && value?.startsWith(String(year))
-                    ? "text-white"
-                    : "bg-gray-50 text-gray-700 hover:bg-green-50"
-                }`}
-                style={
-                  month === i && value?.startsWith(String(year))
-                    ? { backgroundColor: "#1a7a1a" }
-                    : {}
-                }
-              >
-                {BULAN_SINGKAT[i]}
-              </button>
-            ))}
+          <div className="grid grid-cols-4 gap-1.5">
+            {BULAN.map((b, i) => {
+              const selected = month === i && value?.startsWith(String(year));
+              return (
+                <button
+                  key={b}
+                  type="button"
+                  onClick={() => {
+                    setMonth(i);
+                    onChange(`${year}-${String(i + 1).padStart(2, "0")}`);
+                    setOpen(false);
+                  }}
+                  className={`rounded-control px-2 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ${
+                    selected
+                      ? "bg-primary text-white"
+                      : "bg-background text-text-2 hover:bg-primary-soft hover:text-text"
+                  }`}
+                >
+                  {BULAN_SINGKAT[i]}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

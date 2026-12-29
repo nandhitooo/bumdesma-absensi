@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { ModalContext } from "./useModal";
+import Button from "../components/Button";
 
 // Menampilkan popup modal (bukan browser alert()/confirm() bawaan) di atas
 // seluruh halaman. alert() mengembalikan Promise<void> yang selesai saat
@@ -76,45 +77,45 @@ function AppModal({
 }) {
   return (
     <div
-      className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-[100] px-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-4"
       onClick={type === "alert" ? onConfirm : undefined}
     >
       <div
-        className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl"
+        className="w-full max-w-sm rounded-panel border border-border bg-surface p-5 shadow-overlay"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2 mb-2">
+        <div className="mb-2 flex items-center gap-2">
           <i
-            className={`fa-solid text-xl ${
+            className={`fa-solid ${
               danger
-                ? "fa-triangle-exclamation text-red-600"
-                : "fa-circle-info text-green-700"
+                ? "fa-triangle-exclamation text-danger"
+                : "fa-circle-info text-text-2"
             }`}
+            aria-hidden="true"
           ></i>
-          <h2 className="text-lg font-extrabold text-gray-800">{title}</h2>
+          <h2 className="text-base font-semibold text-text">{title}</h2>
         </div>
-        <p className="text-sm text-gray-600 font-semibold mb-6 whitespace-pre-line">
+        <p className="mb-6 whitespace-pre-line text-sm text-text-2">
           {message}
         </p>
-        <div className="flex gap-3">
+        <div className="flex gap-2">
           {type === "confirm" && (
-            <button
+            <Button
+              variant="secondary"
               onClick={onCancel}
-              className="flex-1 py-2.5 rounded-xl text-gray-600 font-bold text-sm bg-gray-100 hover:bg-gray-200"
+              className="flex-1"
             >
               {cancelLabel}
-            </button>
+            </Button>
           )}
-          <button
+          <Button
+            variant={danger ? "danger" : "primary"}
             onClick={onConfirm}
             autoFocus
-            className={`flex-1 py-2.5 rounded-xl text-white font-bold text-sm hover:opacity-90 transition-all ${
-              danger ? "bg-red-500 hover:bg-red-600" : ""
-            }`}
-            style={!danger ? { backgroundColor: "#1a7a1a" } : {}}
+            className="flex-1"
           >
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

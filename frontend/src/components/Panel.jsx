@@ -10,7 +10,7 @@ export default function Panel({
       className={`bg-surface border border-border rounded-panel ${className}`}
     >
       {(title || actions) && (
-        <header className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-border">
+        <header className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-border">
           {title && (
             <h2 className="text-base font-semibold text-text">{title}</h2>
           )}

@@ -399,20 +399,20 @@ export default function Absensi() {
       </div>
 
       {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl">
-            <h2 className="text-lg font-extrabold text-gray-800 mb-1">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div className="w-full max-w-sm rounded-panel border border-border bg-surface p-5 shadow-overlay">
+            <h2 className="mb-1 text-base font-semibold text-text">
               Edit Absensi - {editData?.nama}
             </h2>
             {!editData?.attendanceId && (
-              <p className="text-xs font-semibold text-gray-400 mb-3">
+              <p className="mb-3 text-xs text-text-2">
                 Pegawai ini belum memiliki catatan absensi pada tanggal ini.
                 Menyimpan akan membuat data absensi baru.
               </p>
             )}
             <div className="flex flex-col gap-3 mt-3">
               <div>
-                <label className="text-xs font-bold text-gray-500 mb-1 block">
+                <label className="mb-1 block text-xs font-medium text-text-2">
                   Jam Masuk
                 </label>
                 <input
@@ -421,11 +421,11 @@ export default function Absensi() {
                   onChange={(e) =>
                     setForm({ ...form, jam_masuk: e.target.value })
                   }
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+                  className="h-9 w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary"
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-gray-500 mb-1 block">
+                <label className="mb-1 block text-xs font-medium text-text-2">
                   Jam Pulang
                 </label>
                 <input
@@ -434,17 +434,17 @@ export default function Absensi() {
                   onChange={(e) =>
                     setForm({ ...form, jam_pulang: e.target.value })
                   }
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+                  className="h-9 w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary"
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-gray-500 mb-1 block">
+                <label className="mb-1 block text-xs font-medium text-text-2">
                   Status
                 </label>
                 <select
                   value={form.status}
                   onChange={(e) => setForm({ ...form, status: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+                  className="h-9 w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary"
                 >
                   <option value="tepat_waktu">Tepat Waktu</option>
                   <option value="terlambat">Terlambat</option>
@@ -454,21 +454,17 @@ export default function Absensi() {
                 </select>
               </div>
             </div>
-            <div className="flex gap-3 mt-5">
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="flex-1 py-2.5 rounded-xl text-white font-bold text-sm hover:opacity-90 disabled:opacity-60"
-                style={{ backgroundColor: "#1a7a1a" }}
-              >
+            <div className="mt-5 flex gap-2">
+              <Button onClick={handleSave} disabled={saving} className="flex-1">
                 {saving ? "Menyimpan..." : "Simpan"}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="secondary"
                 onClick={() => setShowModal(false)}
-                className="flex-1 py-2.5 rounded-xl text-gray-600 font-bold text-sm bg-gray-100 hover:bg-gray-200"
+                className="flex-1"
               >
                 Batal
-              </button>
+              </Button>
             </div>
           </div>
         </div>

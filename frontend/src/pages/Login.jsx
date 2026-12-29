@@ -1,6 +1,7 @@
 import { useState } from "react";
 import PodoRukunLogo from "../assets/podo-rukun.webp";
 import { useAuth } from "../context/useAuth";
+import Button from "../components/Button";
 
 export default function Login() {
   const { login } = useAuth();
@@ -26,60 +27,58 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-200 flex items-center justify-center">
-      <div className="bg-gray-100 rounded-3xl shadow-xl p-10 w-full max-w-sm">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="w-full max-w-sm rounded-panel border border-border bg-surface p-6 sm:p-8">
         {/* Logo + Brand */}
-        <div className="flex flex-col items-center mb-6">
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-14 h-14 rounded-full bg-white flex items-center justify-center overflow-hidden border border-gray-200">
+        <div className="mb-6 flex flex-col items-center">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-control border border-border bg-surface">
               <img
                 src={PodoRukunLogo}
                 alt="Logo"
-                className="w-full h-full object-contain"
+                className="h-full w-full object-contain"
                 onError={(e) => {
                   e.target.style.display = "none";
                   e.target.parentNode.innerHTML =
-                    '<i class="fa-solid fa-leaf text-green-700 text-2xl"></i>';
+                    '<i class="fa-solid fa-leaf text-primary text-xl" aria-hidden="true"></i>';
                 }}
               />
             </div>
-            <span className="text-3xl font-extrabold text-green-700">
+            <span className="text-xl font-semibold text-primary">
               BUMDESMA
             </span>
           </div>
-          <h2 className="text-2xl font-extrabold text-gray-800 mt-4">
-            Login
-          </h2>
+          <h2 className="mt-4 text-xl font-semibold text-text">Login</h2>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           {error && (
-            <div className="text-sm font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-2.5">
+            <div
+              role="alert"
+              className="rounded-control border border-danger/20 bg-danger/10 px-3 py-2.5 text-sm text-danger"
+            >
               {error}
             </div>
           )}
           <input
             type="text"
             placeholder="Username"
+            autoComplete="username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl bg-gray-200 text-gray-600 placeholder-gray-400 outline-none focus:ring-2 focus:ring-green-400 font-medium"
+            className="h-9 w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary"
           />
           <input
             type="password"
             placeholder="Password"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl bg-gray-200 text-gray-600 placeholder-gray-400 outline-none focus:ring-2 focus:ring-green-400 font-medium"
+            className="h-9 w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary"
           />
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-xl font-extrabold text-white text-lg tracking-widest transition-all duration-150 hover:opacity-90 active:scale-95 disabled:opacity-60"
-            style={{ backgroundColor: "#1a7a1a" }}
-          >
-            {loading ? "MEMPROSES..." : "LOGIN"}
-          </button>
+          <Button type="submit" disabled={loading} className="mt-1 w-full">
+            {loading ? "Memproses..." : "Login"}
+          </Button>
         </form>
       </div>
     </div>

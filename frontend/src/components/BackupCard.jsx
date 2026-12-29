@@ -3,6 +3,8 @@ import api, { getErrorMessage } from "../lib/api";
 import { useAuth } from "../context/useAuth";
 import { useModal } from "../context/useModal";
 import AdminPasswordModal from "./AdminPasswordModal";
+import Panel from "./Panel";
+import Button from "./Button";
 
 const TABLE_LABELS = {
   admin_accounts: "Akun Admin/Pimpinan",
@@ -167,110 +169,105 @@ export default function BackupCard() {
     : 0;
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm p-5">
-      <div className="flex items-center gap-2 text-gray-700 font-extrabold mb-1">
-        <i className="fa-solid fa-database text-green-700"></i> Backup Data
-      </div>
-      <p className="text-xs text-gray-400 font-semibold mb-4">
+    <Panel title="Backup Data" bodyClassName="p-4 sm:p-5 flex flex-col gap-4">
+      <p className="text-sm text-text-2">
         Unduh salinan seluruh data sistem dalam satu file JSON. Simpan file di
         tempat aman - file berisi data sensitif termasuk password (ter-hash).
       </p>
 
       {loading ? (
-        <div className="text-sm font-semibold text-gray-500 py-2">
+        <div className="text-sm text-text-2">
+          <i className="fa-solid fa-spinner fa-spin mr-2" aria-hidden="true"></i>
           Memuat ringkasan data...
         </div>
       ) : stats ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 mb-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {Object.entries(stats).map(([table, count]) => (
             <div
               key={table}
-              className="bg-gray-50 border border-gray-100 rounded-xl px-3 py-2"
+              className="rounded-control border border-border bg-background px-3 py-2"
             >
-              <div className="text-[10px] font-bold text-gray-400 uppercase truncate">
+              <div className="truncate text-xs text-text-2">
                 {TABLE_LABELS[table] || table}
               </div>
-              <div className="text-lg font-extrabold text-gray-800">
+              <div className="text-base font-semibold text-text tabular-nums">
                 {count.toLocaleString("id-ID")}
               </div>
             </div>
           ))}
-          <div className="bg-green-50 border border-green-100 rounded-xl px-3 py-2">
-            <div className="text-[10px] font-bold text-green-600 uppercase">
-              Total Baris
-            </div>
-            <div className="text-lg font-extrabold text-green-800">
+          <div className="rounded-control border border-border bg-background px-3 py-2">
+            <div className="truncate text-xs text-text-2">Total Baris</div>
+            <div className="text-base font-semibold text-text tabular-nums">
               {totalRows.toLocaleString("id-ID")}
             </div>
           </div>
         </div>
       ) : null}
 
-      <div className="flex items-center gap-3 flex-wrap">
-        <button
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={handleDownload}
           disabled={downloading || loading}
-          className="px-4 py-2 rounded-xl text-white font-bold text-xs flex items-center gap-2 hover:opacity-90 disabled:opacity-60"
-          style={{ backgroundColor: "#1a7a1a" }}
         >
-          <i className="fa-solid fa-download"></i>
+          <i
+            className={`fa-solid ${
+              downloading ? "fa-spinner fa-spin" : "fa-download"
+            }`}
+            aria-hidden="true"
+          ></i>
           {downloading ? "Menyiapkan backup..." : "Unduh Backup JSON"}
-        </button>
-        <button
-          onClick={loadStats}
-          disabled={loading}
-          className="px-4 py-2 rounded-xl text-gray-600 font-bold text-xs bg-gray-100 hover:bg-gray-200 disabled:opacity-60"
-        >
-          <i className="fa-solid fa-rotate"></i> Segarkan
-        </button>
+        </Button>
+        <Button variant="ghost" size="sm" onClick={loadStats} disabled={loading}>
+          <i className="fa-solid fa-rotate" aria-hidden="true"></i> Segarkan
+        </Button>
       </div>
 
       {/* Restore dari file backup */}
-      <div className="mt-6 pt-4 border-t border-gray-100">
-        <div className="flex items-center gap-2 text-gray-700 font-extrabold mb-1">
-          <i className="fa-solid fa-file-import text-green-700"></i> Restore
-          Data
-        </div>
-        <p className="text-xs text-gray-400 font-semibold mb-3">
+      <div className="border-t border-border pt-4">
+        <div className="text-sm font-semibold text-text">Restore Data</div>
+        <p className="mb-3 mt-1 text-sm text-text-2">
           Unggah file backup JSON untuk memulihkan data. Seluruh data yang ada
           sekarang akan dihapus dan diganti isi file backup.
         </p>
 
-        <div className="flex flex-col lg:flex-row lg:items-center gap-2 flex-wrap">
+        <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
           <input
             ref={fileInputRef}
             type="file"
             accept="application/json,.json"
             onChange={handlePickRestoreFile}
-            className="text-xs font-semibold text-gray-600 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-gray-100 file:text-gray-700 file:cursor-pointer"
+            className="text-xs text-text-2 file:mr-3 file:h-8 file:cursor-pointer file:rounded-control file:border file:border-border file:bg-surface file:px-2.5 file:text-xs file:font-medium file:text-text hover:file:bg-background"
           />
           <input
             value={restoreConfirm}
             onChange={(e) => setRestoreConfirm(e.target.value)}
             placeholder='Ketik "RESTORE" untuk konfirmasi'
             disabled={!restoreFile || askPassword}
-            className="px-3 py-2 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none focus:ring-2 focus:ring-red-300 disabled:opacity-60 lg:w-64"
+            className="h-9 rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary disabled:bg-background disabled:text-muted lg:w-64"
           />
-          <button
+          <Button
+            variant="danger"
+            size="sm"
             onClick={handleRestore}
             disabled={!restoreFile || askPassword}
-            className="px-4 py-2 rounded-xl text-white font-bold text-xs bg-red-500 hover:bg-red-600 disabled:opacity-50 flex items-center gap-2"
           >
-            <i className="fa-solid fa-rotate-left"></i>
+            <i
+              className="fa-solid fa-rotate-left"
+              aria-hidden="true"
+            ></i>
             {askPassword ? "Menunggu Konfirmasi..." : "Restore Sekarang"}
-          </button>
+          </Button>
           {restoreFile && !askPassword && (
-            <button
-              onClick={clearRestoreForm}
-              className="text-xs font-bold text-gray-400 hover:text-gray-600"
-            >
+            <Button variant="ghost" size="sm" onClick={clearRestoreForm}>
               Batal
-            </button>
+            </Button>
           )}
         </div>
         {restoreFile && (
-          <p className="text-xs font-semibold text-gray-500 mt-2">
-            File terpilih: {restoreFile.name} ({" "}
+          <p className="mt-2 text-xs text-text-2">
+            File terpilih: {restoreFile.name} (
             {(restoreFile.size / 1024).toFixed(1)} KB)
           </p>
         )}
@@ -283,6 +280,6 @@ export default function BackupCard() {
           onAuthorized={handleAuthorizedRestore}
         />
       )}
-    </div>
+    </Panel>
   );
 }

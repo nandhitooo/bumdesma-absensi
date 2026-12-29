@@ -93,47 +93,53 @@ export default function SaturdayPicker({ value, onChange }) {
           setViewMonth(selected.getMonth());
           setOpen((o) => !o);
         }}
-        className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-2.5 shadow-sm w-fit hover:border-green-300 transition-all"
+        className="flex h-9 w-fit items-center gap-2 rounded-control border border-border bg-surface px-3 text-sm text-text transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
-        <i className="fa-solid fa-calendar-days text-gray-500"></i>
-        <span className="text-sm font-semibold text-gray-700">{formatted}</span>
         <i
-          className={`fa-solid fa-chevron-down text-xs text-gray-400 transition-transform ${open ? "rotate-180" : ""}`}
+          className="fa-solid fa-calendar-days text-text-2"
+          aria-hidden="true"
+        ></i>
+        <span className="font-medium text-text">{formatted}</span>
+        <i
+          className={`fa-solid fa-chevron-down text-[11px] text-muted transition-transform ${open ? "rotate-180" : ""}`}
+          aria-hidden="true"
         ></i>
       </button>
 
       {open && (
-        <div className="absolute z-30 mt-2 bg-white rounded-2xl shadow-xl border border-gray-100 p-4 w-72">
-          <div className="flex items-center justify-between mb-3">
+        <div className="absolute z-30 mt-1.5 w-72 max-w-[calc(100vw-2rem)] rounded-panel border border-border bg-surface p-3 shadow-overlay">
+          <div className="mb-3 flex items-center justify-between">
             <button
               type="button"
               onClick={goPrevMonth}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-all"
+              aria-label="Bulan sebelumnya"
+              className="flex h-8 w-8 items-center justify-center rounded-control text-text-2 transition-colors hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
-              <i className="fa-solid fa-chevron-left text-xs"></i>
+              <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i>
             </button>
-            <span className="text-sm font-extrabold text-gray-800">
+            <span className="text-sm font-medium text-text">
               {BULAN[viewMonth]} {viewYear}
             </span>
             <button
               type="button"
               onClick={goNextMonth}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-all"
+              aria-label="Bulan berikutnya"
+              className="flex h-8 w-8 items-center justify-center rounded-control text-text-2 transition-colors hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
-              <i className="fa-solid fa-chevron-right text-xs"></i>
+              <i className="fa-solid fa-chevron-right text-xs" aria-hidden="true"></i>
             </button>
           </div>
 
-          <p className="text-[11px] font-semibold text-gray-400 mb-2">
+          <p className="mb-2 text-xs text-text-2">
             Jadwal piket hanya berlaku setiap hari Sabtu:
           </p>
 
           {saturdays.length === 0 ? (
-            <p className="text-xs font-semibold text-gray-400 text-center py-3">
+            <p className="py-3 text-center text-xs text-text-2">
               Tidak ada hari Sabtu di bulan ini.
             </p>
           ) : (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-1.5">
               {saturdays.map((d) => {
                 const iso = toISO(d);
                 const isSelected = iso === value;
@@ -142,12 +148,11 @@ export default function SaturdayPicker({ value, onChange }) {
                     key={iso}
                     type="button"
                     onClick={() => handlePick(d)}
-                    className={`px-3 py-2 rounded-xl text-sm font-bold transition-all ${
+                    className={`rounded-control px-3 py-2 text-xs font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ${
                       isSelected
-                        ? "text-white"
-                        : "bg-gray-50 text-gray-700 hover:bg-green-50"
+                        ? "bg-primary text-white"
+                        : "bg-background text-text-2 hover:bg-primary-soft hover:text-text"
                     }`}
-                    style={isSelected ? { backgroundColor: "#1a7a1a" } : {}}
                   >
                     Sabtu, {d.getDate()}
                   </button>
@@ -173,7 +178,7 @@ export default function SaturdayPicker({ value, onChange }) {
                 handlePick(target);
               }
             }}
-            className="w-full mt-3 pt-3 border-t border-gray-100 text-xs font-bold text-green-700 hover:text-green-800"
+            className="mt-3 w-full rounded-control border-t border-border pt-3 text-left text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             Sabtu terdekat
           </button>

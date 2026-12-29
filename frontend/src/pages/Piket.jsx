@@ -689,12 +689,12 @@ export default function Piket() {
       </div>
 
       {isAdmin && showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl">
-            <h2 className="text-lg font-extrabold text-gray-800 mb-1">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div className="w-full max-w-sm rounded-panel border border-border bg-surface p-5 shadow-overlay">
+            <h2 className="mb-1 text-base font-semibold text-text">
               Assign Piket ({tanggal})
             </h2>
-            <p className="text-xs font-semibold text-gray-500 mb-4">
+            <p className="mb-4 text-xs text-text-2">
               Pegawai yang ditambahkan muncul di list jadwal piket sebagai
               baris &ldquo;menunggu konfirmasi&rdquo;.
             </p>
@@ -703,7 +703,7 @@ export default function Piket() {
                 <select
                   value={form.userId}
                   onChange={(e) => setForm({ ...form, userId: e.target.value })}
-                  className="flex-1 min-w-0 px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+                  className="h-9 flex-1 min-w-0 rounded-control border border-border bg-surface px-3 text-sm text-text focus:border-primary"
                 >
                   <option value="">Pilih Pegawai</option>
                   {pegawaiList.map((p) => (
@@ -712,30 +712,30 @@ export default function Piket() {
                     </option>
                   ))}
                 </select>
-                <button
+                <Button
                   onClick={addDraftPegawai}
                   disabled={!form.userId}
-                  className="px-4 py-2.5 rounded-xl text-white font-bold text-sm hover:opacity-90 disabled:opacity-40 shrink-0"
-                  style={{ backgroundColor: "#1a7a1a" }}
+                  className="shrink-0 px-3"
                 >
-                  <i className="fa-solid fa-plus"></i>
-                </button>
+                  <i className="fa-solid fa-plus" aria-hidden="true"></i>
+                </Button>
               </div>
 
               {draftPegawai.length > 0 && (
-                <p className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2">
+                <p className="rounded-control border border-warning/20 bg-warning/10 px-3 py-2 text-xs text-warning">
                   {draftPegawai.length} pegawai menunggu konfirmasi di list.
                   Tutup modal lalu tekan tombol Konfirmasi Piket.
                 </p>
               )}
             </div>
-            <div className="flex gap-3 mt-5">
-              <button
+            <div className="mt-5 flex gap-2">
+              <Button
+                variant="secondary"
                 onClick={() => setShowModal(false)}
-                className="flex-1 py-2.5 rounded-xl text-gray-600 font-bold text-sm bg-gray-100 hover:bg-gray-200"
+                className="flex-1"
               >
                 Tutup
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -743,14 +743,14 @@ export default function Piket() {
 
       {/* Modal ajukan tukar jadwal piket */}
       {isAdmin && showSwapModal && swapTarget && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl">
-            <h2 className="text-lg font-extrabold text-gray-800 mb-1">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div className="w-full max-w-sm rounded-panel border border-border bg-surface p-5 shadow-overlay">
+            <h2 className="mb-1 text-base font-semibold text-text">
               Ajukan Tukar Piket
             </h2>
-            <div className="text-xs font-semibold text-gray-500 mb-4 flex flex-col gap-1">
+            <div className="mb-4 flex flex-col gap-1 text-xs text-text-2">
               <span>
-                <i className="fa-solid fa-user text-gray-400 mr-1.5"></i>
+                <i className="fa-solid fa-user mr-1.5 text-muted" aria-hidden="true"></i>
                 {swapTarget.user?.name} · {swapTarget.tanggal}
               </span>
               <span>
@@ -763,7 +763,7 @@ export default function Piket() {
               onChange={(e) =>
                 setSwapForm({ replacementUserId: e.target.value })
               }
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+              className="h-9 w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary"
             >
               <option value="">Pilih Pegawai Pengganti</option>
               {pegawaiList
@@ -778,21 +778,21 @@ export default function Piket() {
                   </option>
                 ))}
             </select>
-            <div className="flex gap-3 mt-5">
-              <button
+            <div className="mt-5 flex gap-2">
+              <Button
                 onClick={handleRequestSwap}
                 disabled={!swapForm.replacementUserId || swapSaving}
-                className="flex-1 py-2.5 rounded-xl text-white font-bold text-sm hover:opacity-90 disabled:opacity-40"
-                style={{ backgroundColor: "#1a7a1a" }}
+                className="flex-1"
               >
                 {swapSaving ? "Mengajukan..." : "Ajukan Tukar"}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="secondary"
                 onClick={() => setShowSwapModal(false)}
-                className="flex-1 py-2.5 rounded-xl text-gray-600 font-bold text-sm bg-gray-100 hover:bg-gray-200"
+                className="flex-1"
               >
                 Batal
-              </button>
+              </Button>
             </div>
           </div>
         </div>

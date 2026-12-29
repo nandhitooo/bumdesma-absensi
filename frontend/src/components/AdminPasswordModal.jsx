@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getErrorMessage } from "../lib/api";
+import Button from "./Button";
 
 // Modal konfirmasi password admin yang reusable. Dipakai sebelum aksi
 // konfigurasi sensitif: ubah pengaturan/radius/hari libur/jadwal kerja,
@@ -43,22 +44,29 @@ export default function AdminPasswordModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-[60] px-4">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4">
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl"
+        className="w-full max-w-sm rounded-panel border border-border bg-surface p-5 shadow-overlay"
       >
-        <div className="flex items-center gap-2 mb-2">
-          <i className="fa-solid fa-shield-halved text-xl text-green-700"></i>
-          <h2 className="text-lg font-extrabold text-gray-800">{title}</h2>
+        <div className="mb-2 flex items-center gap-2">
+          <i
+            className="fa-solid fa-shield-halved text-text-2"
+            aria-hidden="true"
+          ></i>
+          <h2 className="text-base font-semibold text-text">{title}</h2>
         </div>
-        <p className="text-sm text-gray-600 font-semibold mb-4 whitespace-pre-line">
+        <p className="mb-4 whitespace-pre-line text-sm text-text-2">
           {message}
         </p>
-        <label className="text-xs font-bold text-gray-500 mb-1 block">
+        <label
+          htmlFor="admin-password-input"
+          className="mb-1 block text-xs font-medium text-text-2"
+        >
           Password Admin
         </label>
         <input
+          id="admin-password-input"
           type="password"
           autoFocus
           value={password}
@@ -66,30 +74,30 @@ export default function AdminPasswordModal({
           placeholder="Masukkan password admin"
           autoComplete="current-password"
           disabled={loading}
-          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400 disabled:bg-gray-50"
+          className="h-9 w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary disabled:bg-background disabled:text-muted"
         />
         {error && (
-          <p className="text-xs font-bold text-red-600 mt-2" role="alert">
+          <p className="mt-2 text-xs text-danger" role="alert">
             {error}
           </p>
         )}
-        <div className="flex gap-3 mt-5">
-          <button
+        <div className="mt-5 flex gap-2">
+          <Button
             type="submit"
             disabled={loading || !password}
-            className="flex-1 py-2.5 rounded-xl text-white font-bold text-sm hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-            style={{ backgroundColor: "#1a7a1a" }}
+            className="flex-1"
           >
             {loading ? "Memproses..." : confirmLabel}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="secondary"
             onClick={onCancel}
             disabled={loading}
-            className="flex-1 py-2.5 rounded-xl text-gray-600 font-bold text-sm bg-gray-100 hover:bg-gray-200 disabled:opacity-60"
+            className="flex-1"
           >
             Batal
-          </button>
+          </Button>
         </div>
       </form>
     </div>

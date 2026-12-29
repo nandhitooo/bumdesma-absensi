@@ -423,20 +423,20 @@ export default function Pegawai() {
 
       {/* Modal Tambah/Edit - hanya bisa dibuka Admin, jadi cukup dijaga oleh tombol di atas */}
       {isAdmin && showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl">
-            <h2 className="text-lg font-extrabold text-gray-800 mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div className="w-full max-w-md rounded-panel border border-border bg-surface p-5 shadow-overlay">
+            <h2 className="mb-4 text-base font-semibold text-text">
               {editData ? "Edit Pegawai" : "Tambah Pegawai"}
             </h2>
             <div className="flex flex-col gap-3">
               <input
-                className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+                className="h-9 w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary"
                 placeholder="Nama"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
               <input
-                className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+                className="h-9 w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary"
                 placeholder="Jabatan"
                 value={form.jabatan}
                 onChange={(e) => setForm({ ...form, jabatan: e.target.value })}
@@ -444,21 +444,21 @@ export default function Pegawai() {
               {!editData && (
                 <>
                   <input
-                    className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+                    className="h-9 w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary"
                     placeholder="NIP"
                     value={form.nip}
                     onChange={(e) => setForm({ ...form, nip: e.target.value })}
                   />
                   <input
                     type="password"
-                    className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-400"
+                    className="h-9 w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary"
                     placeholder="Password Sementara"
                     value={form.temporaryPassword}
                     onChange={(e) =>
                       setForm({ ...form, temporaryPassword: e.target.value })
                     }
                   />
-                  <p className="text-xs text-gray-400 font-semibold -mt-1">
+                  <p className="-mt-1 text-xs text-text-2">
                     Pegawai akan diminta mengisi email pemulihan sendiri saat
                     pertama kali login.
                   </p>
@@ -466,7 +466,7 @@ export default function Pegawai() {
               )}
               {editData && (
                 <div>
-                  <div className="text-xs font-bold text-gray-500 mb-1.5">
+                  <div className="mb-1.5 block text-xs font-medium text-text-2">
                     Status Keaktifan
                   </div>
                   <div className="flex gap-2">
@@ -478,39 +478,36 @@ export default function Pegawai() {
                         key={s.value}
                         type="button"
                         onClick={() => setForm({ ...form, status: s.value })}
-                        className={`flex-1 py-2 rounded-xl text-sm font-bold border transition-all ${
+                        className={`h-9 flex-1 rounded-control border text-sm font-medium transition-colors ${
                           form.status === s.value
                             ? s.value === "active"
-                              ? "bg-green-100 text-green-700 border-green-300"
-                              : "bg-gray-100 text-gray-700 border-gray-300"
-                            : "bg-white text-gray-400 border-gray-200 hover:bg-gray-50"
+                              ? "border-primary bg-primary-soft text-primary"
+                              : "border-border bg-background text-text"
+                            : "border-border bg-surface text-text-2 hover:bg-background"
                         }`}
                       >
                         {s.label}
                       </button>
                     ))}
                   </div>
-                  <p className="text-xs text-gray-400 font-semibold mt-1.5">
+                  <p className="mt-1.5 text-xs text-text-2">
                     Pegawai Non-Aktif tidak dapat login dan tidak dapat
                     melakukan absensi.
                   </p>
                 </div>
               )}
             </div>
-            <div className="flex gap-3 mt-5">
-              <button
-                onClick={handleSave}
-                className="flex-1 py-2.5 rounded-xl text-white font-bold text-sm hover:opacity-90"
-                style={{ backgroundColor: "#1a7a1a" }}
-              >
+            <div className="mt-5 flex gap-2">
+              <Button onClick={handleSave} className="flex-1">
                 Simpan
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="secondary"
                 onClick={() => setShowModal(false)}
-                className="flex-1 py-2.5 rounded-xl text-gray-600 font-bold text-sm bg-gray-100 hover:bg-gray-200"
+                className="flex-1"
               >
                 Batal
-              </button>
+              </Button>
             </div>
           </div>
         </div>
