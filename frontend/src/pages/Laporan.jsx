@@ -4,6 +4,8 @@ import {
   IndonesianDatePicker,
   IndonesianMonthPicker,
 } from "../components/IndonesianDatePickers";
+import Panel from "../components/Panel";
+import Button from "../components/Button";
 import api, { getErrorMessage } from "../lib/api";
 
 const PERIOD_TYPES = [
@@ -140,31 +142,27 @@ export default function Laporan() {
   const totalKehadiran = recap ? recap.tepatWaktu + recap.terlambat : 0;
 
   return (
-    <div className="flex-1 flex flex-col bg-gray-100 min-h-screen">
+    <div className="flex-1 flex flex-col bg-background min-h-screen min-w-0">
       <Topbar title="Laporan Absensi" />
-      <div className="p-4 md:p-6 flex flex-col gap-4 md:gap-6">
+      <div className="p-4 md:p-6 flex flex-col gap-4 md:gap-5 min-w-0">
         {/* === Filter Periode === */}
-        <div className="bg-white rounded-2xl shadow-sm p-4 md:p-5">
-          <div className="flex items-center gap-2 mb-4 text-gray-700 font-extrabold text-sm md:text-base">
-            <i className="fa-solid fa-filter text-green-700"></i>
-            Filter Periode
-          </div>
-
+        <Panel title="Filter Periode">
           <div className="flex flex-col gap-3">
             {/* Segmented control jenis periode - scrollable di layar sempit */}
             <div className="-mx-1 px-1 overflow-x-auto">
-              <div className="inline-flex bg-gray-100 rounded-xl p-1 gap-1 min-w-max">
+              <div className="inline-flex bg-background border border-border rounded-control p-1 gap-1 min-w-max">
                 {PERIOD_TYPES.map((p) => (
                   <button
                     key={p.id}
+                    type="button"
                     onClick={() => setPeriodType(p.id)}
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+                    className={`flex items-center gap-1.5 h-8 px-3 rounded-control text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                       periodType === p.id
-                        ? "bg-white text-green-700 shadow-sm"
-                        : "text-gray-500 hover:text-gray-700"
+                        ? "bg-surface text-primary border border-border"
+                        : "text-text-2 hover:text-text"
                     }`}
                   >
-                    <i className={`fa-solid ${p.icon}`}></i>
+                    <i className={`fa-solid ${p.icon}`} aria-hidden="true"></i>
                     {p.label}
                   </button>
                 ))}
@@ -173,8 +171,11 @@ export default function Laporan() {
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
               {/* Input sesuai jenis periode */}
-              <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 w-full sm:w-auto">
-                <i className="fa-solid fa-calendar-days text-gray-400 shrink-0"></i>
+              <div className="flex items-center gap-2 w-full sm:w-auto min-w-0">
+                <i
+                  className="fa-solid fa-calendar-days text-text-2 text-sm shrink-0"
+                  aria-hidden="true"
+                ></i>
                 {(periodType === "harian" || periodType === "mingguan") && (
                   <IndonesianDatePicker
                     value={refDate}
@@ -188,7 +189,7 @@ export default function Laporan() {
                   <select
                     value={year}
                     onChange={(e) => setYear(e.target.value)}
-                    className="outline-none text-sm font-semibold text-gray-700 bg-transparent w-full sm:w-auto min-w-0"
+                    className="h-9 px-3 bg-surface border border-border rounded-control text-sm text-text outline-none focus-visible:ring-2 focus-visible:ring-primary min-w-0"
                   >
                     {Array.from(
                       { length: 6 },
@@ -203,11 +204,14 @@ export default function Laporan() {
               </div>
 
               {/* Ringkasan rentang tanggal aktif */}
-              <div className="flex items-start sm:items-center gap-1.5 text-xs font-bold text-gray-500 sm:ml-auto">
-                <i className="fa-solid fa-circle-info text-gray-400 mt-0.5 sm:mt-0 shrink-0"></i>
+              <div className="flex items-start sm:items-center gap-1.5 text-xs text-text-2 sm:ml-auto">
+                <i
+                  className="fa-solid fa-circle-info text-muted mt-0.5 sm:mt-0 shrink-0"
+                  aria-hidden="true"
+                ></i>
                 <span className="break-words">
                   <span className="hidden sm:inline">Menampilkan data </span>
-                  <span className="text-gray-700">
+                  <span className="font-medium text-text tabular-nums">
                     {start === end
                       ? formatLong(start)
                       : `${formatShort(start)} — ${formatShort(end)}`}
@@ -216,54 +220,44 @@ export default function Laporan() {
               </div>
             </div>
           </div>
-        </div>
+        </Panel>
 
         {/* === Ringkasan === */}
         {loading || !recap ? (
-          <div className="bg-white rounded-2xl shadow-sm p-10 text-center text-sm font-semibold text-gray-500">
-            <i className="fa-solid fa-spinner fa-spin mr-2"></i>
-            Memuat data laporan...
-          </div>
+          <Panel>
+            <p className="py-2 text-center text-sm text-text-2">
+              <i
+                className="fa-solid fa-spinner fa-spin mr-2"
+                aria-hidden="true"
+              ></i>
+              Memuat data laporan...
+            </p>
+          </Panel>
         ) : (
           <>
             <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
               <StatCard
-                icon="fa-user-check"
-                iconBg="bg-green-100"
-                iconColor="text-green-700"
                 label="Total Kehadiran"
                 value={totalKehadiran}
                 breakdown={[
                   {
                     label: "Tepat waktu",
                     value: recap.tepatWaktu,
-                    dot: "bg-green-500",
+                    dot: "bg-success",
                   },
                   {
                     label: "Terlambat",
                     value: recap.terlambat,
-                    dot: "bg-orange-400",
+                    dot: "bg-warning",
                   },
                 ]}
               />
               <StatCard
-                icon="fa-file-lines"
-                iconBg="bg-yellow-100"
-                iconColor="text-yellow-600"
                 label="Total Izin/Cuti"
                 value={recap.izinCuti}
               />
+              <StatCard label="Total Alpa" value={recap.alpa} />
               <StatCard
-                icon="fa-user-xmark"
-                iconBg="bg-red-100"
-                iconColor="text-red-600"
-                label="Total Alpa"
-                value={recap.alpa}
-              />
-              <StatCard
-                icon="fa-business-time"
-                iconBg="bg-blue-100"
-                iconColor="text-blue-600"
                 label="Total Lembur"
                 value={recap.lembur ?? 0}
                 caption={
@@ -275,49 +269,66 @@ export default function Laporan() {
             </div>
 
             {/* === Export === */}
-            <div className="bg-white rounded-2xl shadow-sm p-4 md:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <div className="font-extrabold text-gray-800 text-sm md:text-base">
-                  Ekspor Laporan
+            <Panel>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                  <div className="text-base font-semibold text-text">
+                    Ekspor Laporan
+                  </div>
+                  <p className="mt-0.5 text-sm text-text-2">
+                    Unduh rekap absensi untuk periode yang dipilih di atas.
+                    {periodType === "tahunan" &&
+                      " Laporan tahunan berisi gabungan 12 bulan (Januari - Desember)."}
+                  </p>
                 </div>
-                <p className="text-xs font-semibold text-gray-400 mt-0.5">
-                  Unduh rekap absensi untuk periode yang dipilih di atas.
-                  {periodType === "tahunan" &&
-                    " Laporan tahunan berisi gabungan 12 bulan (Januari - Desember)."}
-                </p>
+                <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 shrink-0">
+                  <Button
+                    variant="secondary"
+                    onClick={() => handleExport("pdf")}
+                    disabled={exporting !== null}
+                    className="w-full sm:w-auto"
+                  >
+                    <i
+                      className={`fa-solid ${
+                        exporting === "pdf"
+                          ? "fa-spinner fa-spin"
+                          : "fa-file-pdf"
+                      }`}
+                      aria-hidden="true"
+                    ></i>
+                    {exporting === "pdf" ? "Mengekspor..." : "Export PDF"}
+                  </Button>
+                  <Button
+                    onClick={() => handleExport("xlsx")}
+                    disabled={exporting !== null}
+                    className="w-full sm:w-auto"
+                  >
+                    <i
+                      className={`fa-solid ${
+                        exporting === "xlsx"
+                          ? "fa-spinner fa-spin"
+                          : "fa-file-excel"
+                      }`}
+                      aria-hidden="true"
+                    ></i>
+                    {exporting === "xlsx" ? "Mengekspor..." : "Export Excel"}
+                  </Button>
+                </div>
               </div>
-              <div className="flex flex-col xs:flex-row gap-3">
-                <button
-                  onClick={() => handleExport("pdf")}
-                  disabled={exporting !== null}
-                  className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-white font-bold text-sm hover:opacity-90 transition-all bg-red-500 disabled:opacity-60"
-                >
-                  <i
-                    className={`fa-solid ${exporting === "pdf" ? "fa-spinner fa-spin" : "fa-file-pdf"}`}
-                  ></i>
-                  {exporting === "pdf" ? "Mengekspor..." : "Export PDF"}
-                </button>
-                <button
-                  onClick={() => handleExport("xlsx")}
-                  disabled={exporting !== null}
-                  className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-white font-bold text-sm hover:opacity-90 transition-all disabled:opacity-60"
-                  style={{ backgroundColor: "#1a7a1a" }}
-                >
-                  <i
-                    className={`fa-solid ${exporting === "xlsx" ? "fa-spinner fa-spin" : "fa-file-excel"}`}
-                  ></i>
-                  {exporting === "xlsx" ? "Mengekspor..." : "Export Excel"}
-                </button>
-              </div>
-            </div>
+            </Panel>
 
             {recap.totalRecords === 0 && (
-              <div className="bg-white rounded-2xl shadow-sm p-8 text-center">
-                <i className="fa-solid fa-inbox text-3xl text-gray-300 mb-2"></i>
-                <p className="text-sm font-semibold text-gray-500">
-                  Tidak ada data absensi pada periode ini.
-                </p>
-              </div>
+              <Panel>
+                <div className="py-4 text-center">
+                  <i
+                    className="fa-solid fa-inbox text-2xl text-muted/60 mb-2"
+                    aria-hidden="true"
+                  ></i>
+                  <p className="text-sm text-text-2">
+                    Tidak ada data absensi pada periode ini.
+                  </p>
+                </div>
+              </Panel>
             )}
           </>
         )}
@@ -326,57 +337,41 @@ export default function Laporan() {
   );
 }
 
-function StatCard({
-  icon,
-  iconBg,
-  iconColor,
-  label,
-  value,
-  caption,
-  breakdown,
-}) {
+function StatCard({ label, value, caption, breakdown }) {
   return (
-    <div className="bg-white rounded-2xl shadow-sm p-4 md:p-5 flex flex-col gap-3 md:gap-4">
-      <div className="flex items-center gap-2.5 md:gap-3">
-        <div
-          className={`w-9 h-9 md:w-11 md:h-11 rounded-xl flex items-center justify-center shrink-0 ${iconBg} ${iconColor}`}
-        >
-          <i className={`fa-solid text-sm md:text-lg ${icon}`}></i>
-        </div>
-        <div className="text-xs md:text-sm font-extrabold text-gray-700 leading-tight">
-          {label}
-        </div>
-      </div>
-
-      <div className="flex items-end justify-between">
-        <span className="text-2xl md:text-4xl font-extrabold text-gray-800">
+    <Panel bodyClassName="p-4 md:p-5 flex flex-col gap-2">
+      <div className="text-xs md:text-sm text-text-2">{label}</div>
+      <div className="flex items-end justify-between gap-2">
+        <span className="text-xl sm:text-display font-semibold text-text tabular-nums leading-none">
           {value}
         </span>
         {caption && (
-          <span className="text-[10px] md:text-xs font-bold text-gray-400 mb-1">
+          <span className="text-xs text-text-2 tabular-nums mb-0.5">
             {caption}
           </span>
         )}
       </div>
-
       {breakdown && (
-        <div className="flex flex-col gap-1.5 pt-2 border-t border-gray-100">
+        <div className="flex flex-col gap-1.5 pt-2 mt-1 border-t border-border">
           {breakdown.map((b) => (
             <div
               key={b.label}
-              className="flex items-center justify-between text-[11px] md:text-xs font-bold text-gray-600"
+              className="flex items-center justify-between text-xs text-text-2"
             >
               <span className="flex items-center gap-1.5">
                 <span
-                  className={`w-2 h-2 rounded-full shrink-0 ${b.dot}`}
+                  className={`h-1.5 w-1.5 rounded-full shrink-0 ${b.dot}`}
+                  aria-hidden="true"
                 ></span>
                 {b.label}
               </span>
-              <span>{b.value}</span>
+              <span className="font-medium text-text tabular-nums">
+                {b.value}
+              </span>
             </div>
           ))}
         </div>
       )}
-    </div>
+    </Panel>
   );
 }
