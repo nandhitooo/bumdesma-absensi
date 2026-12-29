@@ -52,6 +52,12 @@ const USER_STATUS = Object.freeze({
   INACTIVE: "inactive",
 });
 
+// Kode error yang dipakai mobile app untuk membedakan kasus akun dinonaktifkan
+// dari token/sesi yang kedaluwarsa.
+const ERROR_CODES = Object.freeze({
+  ACCOUNT_INACTIVE: "ACCOUNT_INACTIVE",
+});
+
 const NOTIFICATION_TYPE = Object.freeze({
   PIKET: "piket",
   IZIN_CUTI: "izin_cuti",
@@ -77,6 +83,7 @@ module.exports = {
   LEAVE_STATUS,
   DAY_TYPE,
   USER_STATUS,
+  ERROR_CODES,
   NOTIFICATION_TYPE,
   PIKET_SWAP_STATUS,
 };

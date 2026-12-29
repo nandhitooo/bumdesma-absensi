@@ -10,7 +10,7 @@ const PAGE_SIZE = 10;
 
 export default function Pegawai() {
   const { user } = useAuth();
-  const { alert } = useModal();
+  const { alert, confirm } = useModal();
   const isAdmin = user?.role === "admin"; // Pimpinan hanya boleh melihat daftar pegawai
   const [pegawai, setPegawai] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -26,6 +26,7 @@ export default function Pegawai() {
     name: "",
     jabatan: "",
     temporaryPassword: "",
+    status: "active",
   });
 
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -76,7 +77,13 @@ export default function Pegawai() {
 
   const openAdd = () => {
     setEditData(null);
-    setForm({ nip: "", name: "", jabatan: "", temporaryPassword: "" });
+    setForm({
+      nip: "",
+      name: "",
+      jabatan: "",
+      temporaryPassword: "",
+      status: "active",
+    });
     setShowModal(true);
   };
 
@@ -87,6 +94,7 @@ export default function Pegawai() {
       name: p.name,
       jabatan: p.jabatan || "",
       temporaryPassword: "",
+      status: p.status === "active" ? "active" : "inactive",
     });
     setShowModal(true);
   };
@@ -95,10 +103,27 @@ export default function Pegawai() {
     if (!form.name || !form.jabatan) return;
     try {
       if (editData) {
+        const statusChanged = form.status !== editData.status;
+        if (statusChanged && form.status === "inactive") {
+          const ok = await confirm(
+            `Pegawai "${form.name}" tidak akan bisa login dan tidak dapat melakukan absensi selama berstatus Non-Aktif. Yakin ingin menonaktifkan?`,
+            {
+              title: "Nonaktifkan Pegawai",
+              confirmLabel: "Ya, Nonaktifkan",
+              danger: true,
+            },
+          );
+          if (!ok) return;
+        }
         await api.put(`/users/${editData.id}`, {
           name: form.name,
           jabatan: form.jabatan,
         });
+        if (statusChanged) {
+          await api.patch(`/users/${editData.id}/status`, {
+            status: form.status,
+          });
+        }
       } else {
         if (!form.nip || !form.temporaryPassword) {
           await alert(
@@ -141,6 +166,17 @@ export default function Pegawai() {
 
   const handleToggleStatus = async (p) => {
     const nextStatus = p.status === "active" ? "inactive" : "active";
+    if (nextStatus === "inactive") {
+      const ok = await confirm(
+        `Pegawai "${p.name}" tidak akan bisa login dan tidak dapat melakukan absensi selama berstatus Non-Aktif. Yakin ingin menonaktifkan?`,
+        {
+          title: "Nonaktifkan Pegawai",
+          confirmLabel: "Ya, Nonaktifkan",
+          danger: true,
+        },
+      );
+      if (!ok) return;
+    }
     try {
       await api.patch(`/users/${p.id}/status`, { status: nextStatus });
       await loadPegawai();
@@ -231,7 +267,12 @@ export default function Pegawai() {
                     {isAdmin ? (
                       <button
                         onClick={() => handleToggleStatus(p)}
-                        className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap ${
+                        title={
+                          p.status === "active"
+                            ? "Klik untuk menonaktifkan"
+                            : "Klik untuk mengaktifkan"
+                        }
+                        className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer transition-all hover:opacity-80 ${
                           p.status === "active"
                             ? "bg-green-100 text-green-700"
                             : "bg-gray-100 text-gray-400"
@@ -356,13 +397,26 @@ export default function Pegawai() {
                           {isAdmin ? (
                             <button
                               onClick={() => handleToggleStatus(p)}
-                              className={`font-bold ${p.status === "active" ? "text-green-600" : "text-gray-400"}`}
+                              title={
+                                p.status === "active"
+                                  ? "Klik untuk menonaktifkan"
+                                  : "Klik untuk mengaktifkan"
+                              }
+                              className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer transition-all hover:opacity-80 ${
+                                p.status === "active"
+                                  ? "bg-green-100 text-green-700"
+                                  : "bg-gray-100 text-gray-400"
+                              }`}
                             >
                               {p.status === "active" ? "Aktif" : "Non-Aktif"}
                             </button>
                           ) : (
                             <span
-                              className={`font-bold ${p.status === "active" ? "text-green-600" : "text-gray-400"}`}
+                              className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap ${
+                                p.status === "active"
+                                  ? "bg-green-100 text-green-700"
+                                  : "bg-gray-100 text-gray-400"
+                              }`}
                             >
                               {p.status === "active" ? "Aktif" : "Non-Aktif"}
                             </span>
@@ -445,6 +499,38 @@ export default function Pegawai() {
                     pertama kali login.
                   </p>
                 </>
+              )}
+              {editData && (
+                <div>
+                  <div className="text-xs font-bold text-gray-500 mb-1.5">
+                    Status Keaktifan
+                  </div>
+                  <div className="flex gap-2">
+                    {[
+                      { value: "active", label: "Aktif" },
+                      { value: "inactive", label: "Non-Aktif" },
+                    ].map((s) => (
+                      <button
+                        key={s.value}
+                        type="button"
+                        onClick={() => setForm({ ...form, status: s.value })}
+                        className={`flex-1 py-2 rounded-xl text-sm font-bold border transition-all ${
+                          form.status === s.value
+                            ? s.value === "active"
+                              ? "bg-green-100 text-green-700 border-green-300"
+                              : "bg-gray-100 text-gray-700 border-gray-300"
+                            : "bg-white text-gray-400 border-gray-200 hover:bg-gray-50"
+                        }`}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-xs text-gray-400 font-semibold mt-1.5">
+                    Pegawai Non-Aktif tidak dapat login dan tidak dapat
+                    melakukan absensi.
+                  </p>
+                </div>
               )}
             </div>
             <div className="flex gap-3 mt-5">

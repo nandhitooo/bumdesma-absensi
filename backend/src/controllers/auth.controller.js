@@ -9,7 +9,7 @@ const {
 } = require("../utils/jwt");
 const { logActivity } = require("../utils/activityLogger");
 const { sendMail } = require("../utils/mailer");
-const { ROLES } = require("../utils/constants");
+const { ROLES, ERROR_CODES } = require("../utils/constants");
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const OTP_EXPIRY_MINUTES = 15;
@@ -39,6 +39,7 @@ const login = async (req, res) => {
     return failure(res, {
       statusCode: 403,
       message: "Akun Anda telah dinonaktifkan. Silakan hubungi Admin.",
+      errors: { code: ERROR_CODES.ACCOUNT_INACTIVE },
     });
   }
 
@@ -176,7 +177,11 @@ const refreshToken = async (req, res) => {
     if (decoded.actorType === "admin") {
       const admin = await AdminAccount.findByPk(decoded.id);
       if (!admin || admin.status !== "active") {
-        return failure(res, { statusCode: 401, message: "Sesi tidak valid." });
+        return failure(res, {
+          statusCode: 401,
+          message: "Sesi tidak valid.",
+          errors: { code: ERROR_CODES.ACCOUNT_INACTIVE },
+        });
       }
       const payload = {
         id: admin.id,
@@ -192,7 +197,11 @@ const refreshToken = async (req, res) => {
 
     const user = await User.findByPk(decoded.id);
     if (!user || user.status !== "active") {
-      return failure(res, { statusCode: 401, message: "Sesi tidak valid." });
+      return failure(res, {
+        statusCode: 401,
+        message: "Akun Anda telah dinonaktifkan. Silakan hubungi Admin.",
+        errors: { code: ERROR_CODES.ACCOUNT_INACTIVE },
+      });
     }
     const payload = { id: user.id, actorType: ROLES.PEGAWAI, nip: user.nip };
     return success(res, {

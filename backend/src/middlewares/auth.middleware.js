@@ -1,7 +1,7 @@
 const { verifyAccessToken } = require('../utils/jwt');
 const { failure } = require('../utils/response');
 const { User, AdminAccount } = require('../models');
-const { ROLES } = require('../utils/constants');
+const { ROLES, ERROR_CODES } = require('../utils/constants');
 
 /**
  * Memverifikasi JWT pada header Authorization: Bearer <token> dan melampirkan
@@ -33,6 +33,7 @@ async function authenticate(req, res, next) {
         return failure(res, {
           statusCode: 401,
           message: 'Akun tidak ditemukan atau sudah dinonaktifkan.',
+          errors: { code: ERROR_CODES.ACCOUNT_INACTIVE },
         });
       }
       req.user = admin.toSafeJSON();
@@ -42,7 +43,8 @@ async function authenticate(req, res, next) {
       if (!user || user.status !== 'active') {
         return failure(res, {
           statusCode: 401,
-          message: 'Akun tidak ditemukan atau sudah dinonaktifkan.',
+          message: 'Akun Anda telah dinonaktifkan. Silakan hubungi Admin.',
+          errors: { code: ERROR_CODES.ACCOUNT_INACTIVE },
         });
       }
       req.user = { ...user.toSafeJSON(), role: ROLES.PEGAWAI };
