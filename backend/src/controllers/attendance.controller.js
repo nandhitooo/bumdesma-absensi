@@ -488,6 +488,34 @@ const correctManually = async (req, res) => {
   });
 };
 
+// DELETE /api/attendance/:id  (Admin - hapus permanen data absensi)
+const remove = async (req, res) => {
+  const attendance = await Attendance.findByPk(req.params.id, {
+    include: [{ model: User, as: "user", attributes: ["id", "name"] }],
+  });
+  if (!attendance)
+    return failure(res, {
+      statusCode: 404,
+      message: "Data absensi tidak ditemukan.",
+    });
+
+  const pegawaiName = attendance.user?.name ?? "tidak diketahui";
+  const pegawaiId = attendance.user_id;
+  const tanggal = attendance.tanggal;
+
+  await attendance.destroy();
+
+  await logActivity(
+    req,
+    "HAPUS_ABSENSI",
+    `Admin menghapus data absensi ${pegawaiName} (ID ${pegawaiId}) tanggal ${tanggal}`,
+  );
+
+  return success(res, {
+    message: "Data absensi berhasil dihapus.",
+  });
+};
+
 module.exports = {
   scan,
   myAttendance,
@@ -495,4 +523,5 @@ module.exports = {
   dashboardSummary,
   correctManually,
   createManual,
+  remove,
 };
