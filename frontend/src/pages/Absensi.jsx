@@ -7,16 +7,17 @@ import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import AdminPasswordModal from "../components/AdminPasswordModal";
 import Panel from "../components/Panel";
 import Table from "../components/Table";
+import TimeInput24 from "../components/TimeInput24";
 import StatusBadge from "../components/StatusBadge";
 import api, { getErrorMessage } from "../lib/api";
+import { formatWibTime } from "../lib/wib";
 import { useAuth } from "../context/useAuth";
 import { useModal } from "../context/useModal";
 
 const PAGE_SIZE = 10;
 
 function formatJam(dateStr) {
-  if (!dateStr) return "-";
-  return new Date(dateStr).toTimeString().slice(0, 5);
+  return formatWibTime(dateStr) || "-";
 }
 
 const STATUS_LABEL = {
@@ -143,12 +144,8 @@ export default function Absensi() {
   const openEdit = (row) => {
     setEditData(row);
     setForm({
-      jam_masuk: row.jam_masuk
-        ? new Date(row.jam_masuk).toTimeString().slice(0, 5)
-        : "",
-      jam_pulang: row.jam_pulang
-        ? new Date(row.jam_pulang).toTimeString().slice(0, 5)
-        : "",
+      jam_masuk: formatWibTime(row.jam_masuk),
+      jam_pulang: formatWibTime(row.jam_pulang),
       status: row.status || "alpa",
     });
     setShowModal(true);
@@ -469,26 +466,20 @@ export default function Absensi() {
                 <label className="mb-1 block text-xs font-medium text-text-2">
                   Jam Masuk
                 </label>
-                <input
-                  type="time"
+                <TimeInput24
                   value={form.jam_masuk}
-                  onChange={(e) =>
-                    setForm({ ...form, jam_masuk: e.target.value })
-                  }
-                  className="h-9 w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary"
+                  onChange={(val) => setForm({ ...form, jam_masuk: val })}
+                  ariaLabel="Jam Masuk"
                 />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-text-2">
                   Jam Pulang
                 </label>
-                <input
-                  type="time"
+                <TimeInput24
                   value={form.jam_pulang}
-                  onChange={(e) =>
-                    setForm({ ...form, jam_pulang: e.target.value })
-                  }
-                  className="h-9 w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-primary"
+                  onChange={(val) => setForm({ ...form, jam_pulang: val })}
+                  ariaLabel="Jam Pulang"
                 />
               </div>
               <div>

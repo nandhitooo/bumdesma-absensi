@@ -5,6 +5,7 @@ import Table from "./Table";
 import Button from "./Button";
 import StatusBadge from "./StatusBadge";
 import api, { getErrorMessage } from "../lib/api";
+import { formatWibDateTime } from "../lib/wib";
 import { useAuth } from "../context/useAuth";
 import { useModal } from "../context/useModal";
 
@@ -61,16 +62,7 @@ function actionTone(action) {
 }
 
 function formatWaktu(dateStr) {
-  if (!dateStr) return "-";
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return "-";
-  return d.toLocaleString("id-ID", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatWibDateTime(dateStr) || "-";
 }
 
 function logActor(log) {

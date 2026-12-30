@@ -4,6 +4,7 @@ import Panel from "../components/Panel";
 import Table from "../components/Table";
 import Button from "../components/Button";
 import api, { getErrorMessage } from "../lib/api";
+import { formatWibTime } from "../lib/wib";
 import { useModal } from "../context/useModal";
 
 // Batas maksimum `limit` yang diizinkan backend (lihat pagination.js).
@@ -28,8 +29,7 @@ function formatTanggalIndonesia(date) {
 }
 
 function formatJam(dateStr) {
-  if (!dateStr) return "-";
-  return new Date(dateStr).toTimeString().slice(0, 5);
+  return formatWibTime(dateStr) || "-";
 }
 
 function toCount(value) {

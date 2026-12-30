@@ -7,11 +7,13 @@ import {
 import AktivitasLogCard from "../components/AktivitasLogCard";
 import BackupCard from "../components/BackupCard";
 import AdminPasswordModal from "../components/AdminPasswordModal";
+import TimeInput24 from "../components/TimeInput24";
 import Panel from "../components/Panel";
 import Button from "../components/Button";
 import Table from "../components/Table";
 import StatusBadge from "../components/StatusBadge";
 import api, { getErrorMessage, FILE_BASE_URL } from "../lib/api";
+import { formatWibDateTime } from "../lib/wib";
 import { useAuth } from "../context/useAuth";
 import { useModal } from "../context/useModal";
 
@@ -73,20 +75,18 @@ function JadwalKerjaModal({ schedule, dayLabel, onClose, onSaved }) {
       <div className="flex flex-col gap-3">
         <div>
           <label className={labelClass}>Jam Masuk</label>
-          <input
-            type="time"
+          <TimeInput24
             value={masuk}
-            onChange={(e) => setMasuk(e.target.value)}
-            className={inputClass}
+            onChange={setMasuk}
+            ariaLabel="Jam Masuk"
           />
         </div>
         <div>
           <label className={labelClass}>Jam Pulang</label>
-          <input
-            type="time"
+          <TimeInput24
             value={pulang}
-            onChange={(e) => setPulang(e.target.value)}
-            className={inputClass}
+            onChange={setPulang}
+            ariaLabel="Jam Pulang"
           />
         </div>
         <div>
@@ -1003,7 +1003,7 @@ export default function Pengaturan() {
                     />
                   </div>
                   <p className="text-xs text-text-2 tabular-nums">
-                    Dibuat {new Date(qr.generated_at).toLocaleString("id-ID")}
+                    Dibuat {formatWibDateTime(qr.generated_at) || "-"}
                   </p>
                   <Button
                     variant="secondary"
