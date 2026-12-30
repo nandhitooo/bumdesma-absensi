@@ -33,6 +33,7 @@ const ACTION_LABELS = {
   DELETE_ADMIN_ACCOUNT: "Hapus Akun Admin",
   SCAN_ABSENSI: "Scan Absensi",
   KOREKSI_ABSENSI: "Koreksi Absensi",
+  HAPUS_ABSENSI: "Hapus Absensi",
   UPDATE_SETTINGS: "Ubah Parameter Sistem",
   UPDATE_WORK_SCHEDULE: "Ubah Jadwal Kerja",
   GENERATE_QR_CODE: "Generate QR Code",

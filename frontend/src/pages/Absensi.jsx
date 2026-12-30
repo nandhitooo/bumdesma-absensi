@@ -3,6 +3,8 @@ import Topbar from "../components/Topbar";
 import { IndonesianDatePicker } from "../components/IndonesianDatePickers";
 import Pagination from "../components/Pagination";
 import Button from "../components/Button";
+import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
+import AdminPasswordModal from "../components/AdminPasswordModal";
 import Panel from "../components/Panel";
 import Table from "../components/Table";
 import StatusBadge from "../components/StatusBadge";
@@ -51,6 +53,8 @@ export default function Absensi() {
   const [showModal, setShowModal] = useState(false);
   const [editData, setEditData] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [askDeletePassword, setAskDeletePassword] = useState(false);
   const [form, setForm] = useState({
     jam_masuk: "",
     jam_pulang: "",
@@ -183,6 +187,16 @@ export default function Absensi() {
     }
   };
 
+  const handleAuthorizedDelete = async (adminPassword) => {
+    if (!deleteTarget?.attendanceId) return;
+    await api.delete(`/attendance/${deleteTarget.attendanceId}`, {
+      data: { adminPassword },
+    });
+    setAskDeletePassword(false);
+    setDeleteTarget(null);
+    await loadData();
+  };
+
   const renderStatus = (s) =>
     s ? (
       <StatusBadge tone={STATUS_TONE[s] || "neutral"}>
@@ -235,13 +249,24 @@ export default function Absensi() {
             mobile: "hidden",
             className: "text-right whitespace-nowrap",
             render: (r) => (
-              <Button variant="row" size="xs" onClick={() => openEdit(r)}>
-                <i
-                  className="fa-solid fa-pen text-[11px]"
-                  aria-hidden="true"
-                ></i>
-                Edit
-              </Button>
+              <div className="flex items-center gap-1 justify-end">
+                <Button variant="row" size="xs" onClick={() => openEdit(r)}>
+                  <i
+                    className="fa-solid fa-pen text-[11px]"
+                    aria-hidden="true"
+                  ></i>
+                  Edit
+                </Button>
+                {r.attendanceId && (
+                  <Button
+                    variant="rowDanger"
+                    size="xs"
+                    onClick={() => setDeleteTarget(r)}
+                  >
+                    Hapus
+                  </Button>
+                )}
+              </div>
             ),
           },
         ]
@@ -276,11 +301,20 @@ export default function Absensi() {
       </dl>
 
       {canEdit && (
-        <div className="pt-2 border-t border-border">
+        <div className="flex items-center gap-1 pt-2 border-t border-border">
           <Button variant="row" size="xs" onClick={() => openEdit(r)}>
             <i className="fa-solid fa-pen text-[11px]" aria-hidden="true"></i>
             Edit
           </Button>
+          {r.attendanceId && (
+            <Button
+              variant="rowDanger"
+              size="xs"
+              onClick={() => setDeleteTarget(r)}
+            >
+              Hapus
+            </Button>
+          )}
         </div>
       )}
     </div>
@@ -397,6 +431,26 @@ export default function Absensi() {
           </Panel>
         )}
       </div>
+
+      {canEdit && deleteTarget && !askDeletePassword && (
+        <ConfirmDeleteModal
+          title="Hapus Absensi"
+          message={`Tindakan ini akan menghapus data absensi "${deleteTarget.nama}" pada tanggal ${tanggal} secara permanen. Tindakan ini tidak dapat dibatalkan.`}
+          confirmText={deleteTarget.nama}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={() => setAskDeletePassword(true)}
+        />
+      )}
+
+      {canEdit && deleteTarget && askDeletePassword && (
+        <AdminPasswordModal
+          title="Konfirmasi Hapus Absensi"
+          message="Masukkan password admin untuk menghapus data absensi ini."
+          confirmLabel="Hapus"
+          onCancel={() => setAskDeletePassword(false)}
+          onAuthorized={handleAuthorizedDelete}
+        />
+      )}
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
