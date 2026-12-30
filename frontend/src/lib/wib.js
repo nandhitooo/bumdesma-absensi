@@ -5,6 +5,21 @@
 
 export const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
 
+const BULAN = [
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
+];
+
 const BULAN_SINGKAT = [
   "Jan",
   "Feb",
@@ -18,6 +33,18 @@ const BULAN_SINGKAT = [
   "Okt",
   "Nov",
   "Des",
+];
+
+const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+
+const HARI_PANJANG = [
+  "Minggu",
+  "Senin",
+  "Selasa",
+  "Rabu",
+  "Kamis",
+  "Jumat",
+  "Sabtu",
 ];
 
 function pad2(n) {
@@ -63,4 +90,112 @@ export function formatWibDateTime(value) {
   return `${pad2(parts.day)} ${BULAN_SINGKAT[parts.month - 1]} ${parts.year}, ${pad2(
     parts.hour,
   )}:${pad2(parts.minute)}`;
+}
+
+// === Helper tanggal kalender murni (YYYY-MM-DD) ===
+// Semua aritmetika memakai Date.UTC supaya komponen kalender tidak bergeser
+// oleh zona waktu browser/server.
+
+export function parseDateOnly(iso) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const d = new Date(Date.UTC(year, month - 1, day));
+  if (
+    d.getUTCFullYear() !== year ||
+    d.getUTCMonth() !== month - 1 ||
+    d.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return { year, month, day };
+}
+
+export function dateOnlyFromParts(year, month, day) {
+  return `${year}-${pad2(month)}-${pad2(day)}`;
+}
+
+export function daysInMonth(year, month) {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+export function lastDayOfMonthISO(year, month) {
+  return dateOnlyFromParts(year, month, daysInMonth(year, month));
+}
+
+export function addDaysISO(iso, amount) {
+  const parts = parseDateOnly(iso);
+  if (!parts) return iso;
+  const d = new Date(
+    Date.UTC(parts.year, parts.month - 1, parts.day + amount),
+  );
+  return dateOnlyFromParts(
+    d.getUTCFullYear(),
+    d.getUTCMonth() + 1,
+    d.getUTCDate(),
+  );
+}
+
+// 0 = Minggu, 1 = Senin, ... 6 = Sabtu.
+export function weekdayOfISO(iso) {
+  const parts = parseDateOnly(iso);
+  if (!parts) return null;
+  return new Date(
+    Date.UTC(parts.year, parts.month - 1, parts.day),
+  ).getUTCDay();
+}
+
+// Minggu kerja Senin s/d Minggu (inklusif).
+export function startOfWeekISO(iso) {
+  const weekday = weekdayOfISO(iso);
+  if (weekday === null) return iso;
+  const diff = weekday === 0 ? -6 : 1 - weekday;
+  return addDaysISO(iso, diff);
+}
+
+export function endOfWeekISO(iso) {
+  return addDaysISO(startOfWeekISO(iso), 6);
+}
+
+export function monthRangeISO(monthStr) {
+  const [year, month] = String(monthStr || "")
+    .split("-")
+    .map(Number);
+  if (!year || !month || month < 1 || month > 12) return null;
+  return {
+    start: dateOnlyFromParts(year, month, 1),
+    end: lastDayOfMonthISO(year, month),
+  };
+}
+
+export function formatDateLongID(iso) {
+  const parts = parseDateOnly(iso);
+  if (!parts) return iso || "";
+  return `${parts.day} ${BULAN[parts.month - 1]} ${parts.year}`;
+}
+
+export function formatDateShortID(iso) {
+  const parts = parseDateOnly(iso);
+  if (!parts) return iso || "";
+  return `${parts.day} ${BULAN_SINGKAT[parts.month - 1]} ${parts.year}`;
+}
+
+export function formatDateWithWeekdayLongID(iso) {
+  const parts = parseDateOnly(iso);
+  const weekday = weekdayOfISO(iso);
+  if (!parts || weekday === null) return iso || "";
+  return `${HARI_PANJANG[weekday]}, ${parts.day} ${
+    BULAN[parts.month - 1]
+  } ${parts.year}`;
+}
+
+export function formatDateWithWeekdayShortID(iso) {
+  const parts = parseDateOnly(iso);
+  const weekday = weekdayOfISO(iso);
+  if (!parts || weekday === null) return iso || "";
+  return `${HARI[weekday]}, ${parts.day} ${
+    BULAN_SINGKAT[parts.month - 1]
+  } ${parts.year}`;
 }

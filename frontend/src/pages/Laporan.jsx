@@ -7,6 +7,13 @@ import {
 import Panel from "../components/Panel";
 import Button from "../components/Button";
 import api, { getErrorMessage } from "../lib/api";
+import {
+  endOfWeekISO,
+  formatDateLongID,
+  formatDateShortID,
+  monthRangeISO,
+  startOfWeekISO,
+} from "../lib/wib";
 
 const PERIOD_TYPES = [
   { id: "harian", label: "Harian", icon: "fa-calendar-day" },
@@ -19,32 +26,12 @@ function todayISO() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function toISO(d) {
-  return d.toISOString().slice(0, 10);
-}
-
-function startOfWeek(date) {
-  const d = new Date(date);
-  const day = d.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diff);
-  return d;
-}
-
 function formatLong(dateStr) {
-  return new Date(`${dateStr}T00:00:00`).toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  return formatDateLongID(dateStr);
 }
 
 function formatShort(dateStr) {
-  return new Date(`${dateStr}T00:00:00`).toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return formatDateShortID(dateStr);
 }
 
 function computeRange(type, refDate, month, year) {
@@ -52,16 +39,13 @@ function computeRange(type, refDate, month, year) {
     return { start: refDate, end: refDate };
   }
   if (type === "mingguan") {
-    const monday = startOfWeek(new Date(`${refDate}T00:00:00`));
-    const sunday = new Date(monday);
-    sunday.setDate(monday.getDate() + 6);
-    return { start: toISO(monday), end: toISO(sunday) };
+    return {
+      start: startOfWeekISO(refDate),
+      end: endOfWeekISO(refDate),
+    };
   }
   if (type === "bulanan") {
-    const [y, m] = month.split("-").map(Number);
-    const start = new Date(y, m - 1, 1);
-    const end = new Date(y, m, 0);
-    return { start: toISO(start), end: toISO(end) };
+    return monthRangeISO(month);
   }
   return { start: `${year}-01-01`, end: `${year}-12-31` };
 }
