@@ -13,7 +13,11 @@ import Button from "../components/Button";
 import Table from "../components/Table";
 import StatusBadge from "../components/StatusBadge";
 import api, { getErrorMessage, FILE_BASE_URL } from "../lib/api";
-import { formatWibDateTime } from "../lib/wib";
+import {
+  formatDateWithWeekdayShortID,
+  formatWibDateTime,
+  todayISO as todayWibISO,
+} from "../lib/wib";
 import { useAuth } from "../context/useAuth";
 import { useModal } from "../context/useModal";
 
@@ -398,14 +402,7 @@ function GenerateQrModal({ hasExisting, onClose, onSaved }) {
 // Format tanggal ISO (yyyy-mm-dd) ke teks Indonesia, mis. "Sen, 12 Agu 2026".
 function formatTanggal(iso) {
   if (!iso) return "-";
-  const d = new Date(`${iso}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("id-ID", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return formatDateWithWeekdayShortID(iso);
 }
 
 // Jumlah hari kalender dalam rentang libur (inklusif, minimal 1).
@@ -583,8 +580,6 @@ export default function Pengaturan() {
   const [editingHolidayIndex, setEditingHolidayIndex] = useState(null);
   const [holidayToDelete, setHolidayToDelete] = useState(null);
 
-  const todayISO = () => new Date().toISOString().slice(0, 10);
-
   const loadSettings = async () => {
     setLoading(true);
     try {
@@ -761,7 +756,7 @@ export default function Pengaturan() {
   ];
   const cards = allCards.filter((c) => isAdmin || !c.adminOnly);
 
-  const today = todayISO();
+  const today = todayWibISO();
 
   // Tahun-tahun yang tersedia untuk dropdown filter, diambil dari tanggal
   // mulai/selesai seluruh entri libur (selalu terurut menaik, unik).

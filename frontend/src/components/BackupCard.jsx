@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import api, { getErrorMessage } from "../lib/api";
+import { todayISO } from "../lib/wib";
 import { useAuth } from "../context/useAuth";
 import { useModal } from "../context/useModal";
 import AdminPasswordModal from "./AdminPasswordModal";
@@ -142,7 +143,7 @@ export default function BackupCard() {
       const match = disposition.match(/filename="([^"]+)"/);
       const fileName = match
         ? match[1]
-        : `backup-bumdesma-${new Date().toISOString().slice(0, 10)}.json`;
+        : `backup-bumdesma-${todayISO()}.json`;
 
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const link = document.createElement("a");

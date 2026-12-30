@@ -8,6 +8,7 @@ import Panel from "../components/Panel";
 import Table from "../components/Table";
 import StatusBadge from "../components/StatusBadge";
 import api, { getErrorMessage } from "../lib/api";
+import { addDaysISO, todayISO, weekdayOfISO } from "../lib/wib";
 import { useAuth } from "../context/useAuth";
 import { useModal } from "../context/useModal";
 
@@ -16,10 +17,9 @@ const PAGE_SIZE = 10;
 // Mencari Sabtu terdekat (hari ini kalau kebetulan Sabtu, atau Sabtu berikutnya)
 // sebagai tanggal default saat halaman pertama kali dibuka.
 function defaultSaturday() {
-  const d = new Date();
-  const diff = (6 - d.getDay() + 7) % 7;
-  d.setDate(d.getDate() + diff);
-  return d.toISOString().slice(0, 10);
+  const today = todayISO();
+  const diff = (6 - weekdayOfISO(today) + 7) % 7;
+  return addDaysISO(today, diff);
 }
 
 export default function Piket() {
@@ -344,7 +344,7 @@ export default function Piket() {
   // jadi kolom & tombol notifikasi manual sudah tidak diperlukan.
   const handleKonfirmasi = async () => {
     if (draftPegawai.length === 0 || saving) return;
-    const dayOfWeek = new Date(`${tanggal}T00:00:00`).getDay();
+    const dayOfWeek = weekdayOfISO(tanggal);
     if (dayOfWeek !== 6) {
       await alert("Jadwal piket hanya berlaku untuk hari Sabtu.", {
         title: "Tanggal Tidak Valid",

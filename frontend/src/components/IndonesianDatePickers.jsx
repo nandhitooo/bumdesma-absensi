@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { getWibParts, todayISO as todayWibISO } from "../lib/wib";
 
 // Nama bulan dan hari dalam bahasa Indonesia (dipakai untuk label kalender).
 const BULAN = [
@@ -147,7 +148,7 @@ export function IndonesianDatePicker({
     cells.push(d);
   }
 
-  const todayISO = toISO(new Date());
+  const todayISO = todayWibISO();
   const isDisabled = (d) => {
     const iso = toISO(d);
     if (minISO && iso < minISO) return true;
@@ -216,7 +217,7 @@ export function IndonesianDatePicker({
                 onChange={(e) => setViewYear(Number(e.target.value))}
                 className="cursor-pointer bg-transparent text-sm font-medium text-text"
               >
-                {Array.from({ length: 12 }, (_, i) => new Date().getFullYear() + 5 - i).map(
+                {Array.from({ length: 12 }, (_, i) => getWibParts().year + 5 - i).map(
                   (y) => (
                     <option key={y} value={y}>
                       {y}
@@ -302,10 +303,10 @@ export function IndonesianMonthPicker({
   const wrapperRef = useRef(null);
 
   const [year, setYear] = useState(
-    value ? Number(value.split("-")[0]) : new Date().getFullYear(),
+    value ? Number(value.split("-")[0]) : getWibParts().year,
   );
   const [month, setMonth] = useState(
-    value ? Number(value.split("-")[1]) - 1 : new Date().getMonth(),
+    value ? Number(value.split("-")[1]) - 1 : getWibParts().month - 1,
   );
 
   useEffect(() => {

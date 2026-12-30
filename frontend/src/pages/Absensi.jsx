@@ -10,7 +10,7 @@ import Table from "../components/Table";
 import TimeInput24 from "../components/TimeInput24";
 import StatusBadge from "../components/StatusBadge";
 import api, { getErrorMessage } from "../lib/api";
-import { formatWibTime } from "../lib/wib";
+import { formatWibTime, todayISO } from "../lib/wib";
 import { useAuth } from "../context/useAuth";
 import { useModal } from "../context/useModal";
 
@@ -40,7 +40,7 @@ export default function Absensi() {
   const { user } = useAuth();
   const { alert } = useModal();
   const canEdit = user?.role === "admin"; // Pimpinan hanya boleh melihat, backend juga menolak PUT-nya
-  const [tanggal, setTanggal] = useState(new Date().toISOString().slice(0, 10));
+  const [tanggal, setTanggal] = useState(todayISO());
   const [pegawai, setPegawai] = useState([]);
   const [absensi, setAbsensi] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -4,29 +4,15 @@ import Panel from "../components/Panel";
 import Table from "../components/Table";
 import Button from "../components/Button";
 import api, { getErrorMessage } from "../lib/api";
-import { formatWibTime } from "../lib/wib";
+import {
+  formatDateWithWeekdayLongID,
+  formatWibTime,
+  todayISO,
+} from "../lib/wib";
 import { useModal } from "../context/useModal";
 
 // Batas maksimum `limit` yang diizinkan backend (lihat pagination.js).
 const ATTENDANCE_LIMIT = 100;
-
-// Tanggal lokal (bukan UTC) supaya sebelum 07.00 WIB tidak mundur ke hari kemarin.
-function formatLocalDate(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-function formatTanggalIndonesia(date) {
-  const label = date.toLocaleDateString("id-ID", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-  return label.charAt(0).toUpperCase() + label.slice(1);
-}
 
 function formatJam(dateStr) {
   return formatWibTime(dateStr) || "-";
@@ -45,9 +31,8 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
-  const today = new Date();
-  const tanggal = formatLocalDate(today);
-  const tanggalLabel = formatTanggalIndonesia(today);
+  const tanggal = todayISO();
+  const tanggalLabel = formatDateWithWeekdayLongID(tanggal);
 
   const load = async () => {
     setLoading(true);

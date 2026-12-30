@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api, { getErrorMessage } from "../lib/api";
+import { addDaysISO, todayISO, weekdayOfISO } from "../lib/wib";
 import { useModal } from "../context/useModal";
 import AdminPasswordModal from "./AdminPasswordModal";
 import SaturdayPicker from "./SaturdayPicker";
@@ -12,13 +13,9 @@ import StatusBadge from "./StatusBadge";
 // firstSaturdayOnOrAfter(today)), jadi nilai yang ditampilkan akurat — sekaligus
 // mencegah SaturdayPicker menerima undefined (akan menjadi "Invalid Date").
 function defaultSaturday() {
-  const d = new Date();
-  const diff = (6 - d.getDay() + 7) % 7;
-  d.setDate(d.getDate() + diff);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+  const today = todayISO();
+  const diff = (6 - weekdayOfISO(today) + 7) % 7;
+  return addDaysISO(today, diff);
 }
 
 // Card "Giliran Piket (Otomatis)".

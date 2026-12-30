@@ -117,6 +117,18 @@ export function dateOnlyFromParts(year, month, day) {
   return `${year}-${pad2(month)}-${pad2(day)}`;
 }
 
+// Tanggal kalender WIB (YYYY-MM-DD) dari sebuah instant.
+export function dateOnlyWib(value = new Date()) {
+  const parts = getWibParts(value);
+  if (!parts) return "";
+  return dateOnlyFromParts(parts.year, parts.month, parts.day);
+}
+
+// "Hari ini" menurut kalender WIB, tidak bergantung pada zona waktu browser.
+export function todayISO(now = new Date()) {
+  return dateOnlyWib(now);
+}
+
 export function daysInMonth(year, month) {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }

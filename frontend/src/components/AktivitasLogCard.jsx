@@ -127,8 +127,8 @@ export default function AktivitasLogCard() {
       const res = await api.get("/activity-logs", {
         params: {
           action: action || undefined,
-          start: startDate ? `${startDate}T00:00:00` : undefined,
-          end: endDate ? `${endDate}T23:59:59` : undefined,
+          start: startDate ? `${startDate}T00:00:00+07:00` : undefined,
+          end: endDate ? `${endDate}T23:59:59.999+07:00` : undefined,
           page,
           limit: PAGE_SIZE,
         },

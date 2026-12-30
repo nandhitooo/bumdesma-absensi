@@ -11,8 +11,10 @@ import {
   endOfWeekISO,
   formatDateLongID,
   formatDateShortID,
+  getWibParts,
   monthRangeISO,
   startOfWeekISO,
+  todayISO as todayWibISO,
 } from "../lib/wib";
 
 const PERIOD_TYPES = [
@@ -21,10 +23,6 @@ const PERIOD_TYPES = [
   { id: "bulanan", label: "Bulanan", icon: "fa-calendar" },
   { id: "tahunan", label: "Tahunan", icon: "fa-calendar-days" },
 ];
-
-function todayISO() {
-  return new Date().toISOString().slice(0, 10);
-}
 
 function formatLong(dateStr) {
   return formatDateLongID(dateStr);
@@ -51,13 +49,13 @@ function computeRange(type, refDate, month, year) {
 }
 
 export default function Laporan() {
-  const now = new Date();
+  const now = getWibParts();
   const [periodType, setPeriodType] = useState("bulanan");
-  const [refDate, setRefDate] = useState(todayISO());
+  const [refDate, setRefDate] = useState(todayWibISO());
   const [month, setMonth] = useState(
-    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`,
+    `${now.year}-${String(now.month).padStart(2, "0")}`,
   );
-  const [year, setYear] = useState(String(now.getFullYear()));
+  const [year, setYear] = useState(String(now.year));
 
   const [recap, setRecap] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -177,7 +175,7 @@ export default function Laporan() {
                   >
                     {Array.from(
                       { length: 6 },
-                      (_, i) => now.getFullYear() - i,
+                      (_, i) => now.year - i,
                     ).map((y) => (
                       <option key={y} value={y}>
                         {y}

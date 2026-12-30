@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { addDaysISO, todayISO, weekdayOfISO } from "../lib/wib";
 
 const BULAN = [
   "Januari",
@@ -164,15 +165,11 @@ export default function SaturdayPicker({ value, onChange }) {
           <button
             type="button"
             onClick={() => {
-              const now = new Date();
-              const upcoming = getSaturdaysInMonth(
-                now.getFullYear(),
-                now.getMonth(),
-              ).find((d) => d >= now);
-              const target =
-                upcoming ||
-                getSaturdaysInMonth(now.getFullYear(), now.getMonth() + 1)[0];
-              if (target) {
+              const today = todayISO();
+              const diff = (6 - weekdayOfISO(today) + 7) % 7;
+              const targetISO = addDaysISO(today, diff);
+              const target = new Date(`${targetISO}T00:00:00`);
+              if (!Number.isNaN(target.getTime())) {
                 setViewYear(target.getFullYear());
                 setViewMonth(target.getMonth());
                 handlePick(target);
