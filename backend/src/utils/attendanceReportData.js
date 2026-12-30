@@ -1,6 +1,7 @@
 const { Op } = require("sequelize");
 const { User, Attendance, Leave, PiketSchedule } = require("../models");
 const { getSettingsMap } = require("./settingsHelper");
+const { formatWibTime } = require("./wib");
 
 // === Warna kode status, dipakai baik oleh export Excel (ARGB) maupun PDF
 // (diturunkan dari ARGB yang sama, lihat toPdfColor()) supaya kedua format
@@ -74,8 +75,7 @@ function formatDateShort(dateStr) {
 }
 
 function formatTime(dateValue) {
-  if (!dateValue) return "";
-  return new Date(dateValue).toTimeString().slice(0, 5);
+  return formatWibTime(dateValue);
 }
 
 // Menormalisasi entri system_settings.national_holidays. Mendukung dua

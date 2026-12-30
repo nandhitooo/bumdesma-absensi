@@ -13,23 +13,25 @@ const { getSettingsMap } = require("../utils/settingsHelper");
 const { parsePagination } = require("../utils/pagination");
 const { logActivity } = require("../utils/activityLogger");
 const {
+  todayDateOnly,
+  combineDateAndTimeWib,
+  weekdayOfDateOnly,
+} = require("../utils/wib");
+const {
   ATTENDANCE_STATUS,
   CHECKOUT_STATUS,
   LEAVE_STATUS,
   DAY_TYPE,
 } = require("../utils/constants");
 
-function todayDateOnly() {
-  return new Date().toISOString().slice(0, 10);
-}
-
 function minutesBetween(a, b) {
   return Math.round((a.getTime() - b.getTime()) / 60000);
 }
 
 // Menggabungkan tanggal hari ini dengan jam (HH:mm:ss) dari kolom TIME work_schedules
+// pada offset WIB (+07:00), bukan zona waktu server.
 function combineDateAndTime(dateOnlyStr, timeStr) {
-  return new Date(`${dateOnlyStr}T${timeStr}`);
+  return combineDateAndTimeWib(dateOnlyStr, timeStr);
 }
 
 /**
@@ -59,7 +61,7 @@ function isNationalHoliday(dateOnlyStr, holidays) {
  * Minggu -> tidak ada jadwal (bukan hari kerja).
  */
 async function resolveScheduleForUser(userId, dateOnlyStr) {
-  const dayOfWeek = new Date(`${dateOnlyStr}T00:00:00`).getDay(); // 0=Minggu, 6=Sabtu
+  const dayOfWeek = weekdayOfDateOnly(dateOnlyStr); // 0=Minggu, 6=Sabtu
 
   if (dayOfWeek >= 1 && dayOfWeek <= 5) {
     const schedule = await WorkSchedule.findOne({

@@ -12,6 +12,7 @@ const {
   LEAVE_TYPE,
 } = require("../utils/constants");
 const { pindahkanKeKategori } = require("../middlewares/upload.middleware");
+const { addDaysDateOnly } = require("../utils/wib");
 
 // Multer's disk storage writes the uploaded file BEFORE this controller
 // ever runs — it happens in the upload.middleware.js layer, ahead of any
@@ -216,10 +217,13 @@ const decide = async (req, res) => {
   // Jika disetujui, otomatis isi rekapitulasi harian berstatus "Izin/Cuti" untuk setiap
   // tanggal dalam rentang pengajuan dan menutup akses scanning pada tanggal tersebut.
   if (decision === LEAVE_STATUS.APPROVED) {
-    const start = new Date(leave.tanggal_mulai);
-    const end = new Date(leave.tanggal_selesai);
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      const tanggal = d.toISOString().slice(0, 10);
+    const start = String(leave.tanggal_mulai);
+    const end = String(leave.tanggal_selesai);
+    for (
+      let tanggal = start;
+      tanggal <= end;
+      tanggal = addDaysDateOnly(tanggal, 1)
+    ) {
       const [attendance] = await Attendance.findOrCreate({
         where: { user_id: leave.user_id, tanggal },
         defaults: {

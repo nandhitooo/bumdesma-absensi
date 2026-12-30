@@ -3,6 +3,7 @@ const sequelize = require('../config/database');
 const { success, failure } = require('../utils/response');
 const { logActivity } = require('../utils/activityLogger');
 const { invalidateSettingsCache } = require('../utils/settingsHelper');
+const { formatWibTimestamp } = require('../utils/wib');
 
 // Nama tabel fisik yang ikut di-backup, urut mengikuti ketergantungan FK
 // (parent dulu) supaya restore bisa langsung jalan secara berurutan.
@@ -64,7 +65,7 @@ const exportBackup = async (req, res) => {
 
   await logActivity(req, 'EXPORT_BACKUP', 'Admin mengunduh backup data sistem');
 
-  const fileName = `backup-bumdesma-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`;
+  const fileName = `backup-bumdesma-${formatWibTimestamp(new Date())}.json`;
 
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader(

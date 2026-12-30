@@ -3,6 +3,7 @@ const { PiketSchedule, PiketRotationMember, User } = require('../models');
 const { getSettingsMap, setSetting } = require('./settingsHelper');
 const { notifyUser } = require('./notifier');
 const { NOTIFICATION_TYPE, USER_STATUS } = require('./constants');
+const { todayDateOnly: todayDateOnlyWib } = require('./wib');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Fitur giliran (cycle) piket Sabtu.
@@ -58,7 +59,7 @@ function toDateOnly(date) {
 }
 
 function todayDateOnly(now = new Date()) {
-  return toDateOnly(now);
+  return todayDateOnlyWib(now);
 }
 
 function isDateOnly(value) {
