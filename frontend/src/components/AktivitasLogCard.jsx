@@ -35,6 +35,7 @@ const ACTION_LABELS = {
   SCAN_ABSENSI: "Scan Absensi",
   KOREKSI_ABSENSI: "Koreksi Absensi",
   HAPUS_ABSENSI: "Hapus Absensi",
+  HAPUS_ABSEN_PULANG: "Hapus Absen Pulang",
   UPDATE_SETTINGS: "Ubah Parameter Sistem",
   UPDATE_WORK_SCHEDULE: "Ubah Jadwal Kerja",
   GENERATE_QR_CODE: "Generate QR Code",

@@ -490,6 +490,50 @@ const correctManually = async (req, res) => {
   });
 };
 
+// DELETE /api/attendance/:id/pulang  (Admin - hapus absen pulang saja)
+// Absen masuk tetap tersimpan sehingga pegawai dapat scan pulang ulang.
+const removeCheckout = async (req, res) => {
+  const attendance = await Attendance.findByPk(req.params.id, {
+    include: [{ model: User, as: "user", attributes: ["id", "name"] }],
+  });
+  if (!attendance)
+    return failure(res, {
+      statusCode: 404,
+      message: "Data absensi tidak ditemukan.",
+    });
+
+  if (!attendance.jam_pulang)
+    return failure(res, {
+      statusCode: 400,
+      message: "Data absen pulang tidak ditemukan.",
+    });
+
+  const pegawaiName = attendance.user?.name ?? "tidak diketahui";
+  const pegawaiId = attendance.user_id;
+  const tanggal = attendance.tanggal;
+
+  await attendance.update({
+    jam_pulang: null,
+    checkout_status: CHECKOUT_STATUS.BELUM_PULANG,
+    overtime_minutes: 0,
+    latitude_out: null,
+    longitude_out: null,
+    distance_out_meters: null,
+  });
+
+  await logActivity(
+    req,
+    "HAPUS_ABSEN_PULANG",
+    `Admin menghapus absen pulang ${pegawaiName} (ID ${pegawaiId}) tanggal ${tanggal}`,
+  );
+
+  return success(res, {
+    message:
+      "Absen pulang berhasil dihapus. Pegawai dapat melakukan scan pulang ulang.",
+    data: attendance,
+  });
+};
+
 // DELETE /api/attendance/:id  (Admin - hapus permanen data absensi)
 const remove = async (req, res) => {
   const attendance = await Attendance.findByPk(req.params.id, {
@@ -525,5 +569,6 @@ module.exports = {
   dashboardSummary,
   correctManually,
   createManual,
+  removeCheckout,
   remove,
 };

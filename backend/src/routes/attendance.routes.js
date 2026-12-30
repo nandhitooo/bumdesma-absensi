@@ -27,6 +27,12 @@ router.get(
 router.post("/", authorize(ROLES.ADMIN), asyncHandler(ctrl.createManual)); // <-- baru
 router.put("/:id", authorize(ROLES.ADMIN), asyncHandler(ctrl.correctManually));
 router.delete(
+  "/:id/pulang",
+  authorize(ROLES.ADMIN),
+  requireAdminPassword,
+  asyncHandler(ctrl.removeCheckout),
+);
+router.delete(
   "/:id",
   authorize(ROLES.ADMIN),
   requireAdminPassword,

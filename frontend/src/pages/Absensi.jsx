@@ -36,6 +36,36 @@ const STATUS_TONE = {
   lembur: "success",
 };
 
+const DELETE_ACTIONS = {
+  masuk: {
+    title: "Hapus Absen Masuk",
+    passwordTitle: "Konfirmasi Hapus Absen Masuk",
+    confirmMessage: (nama, tanggal) =>
+      `Tindakan ini akan menghapus SELURUH data absensi "${nama}" pada tanggal ${tanggal}, termasuk absen pulang, secara permanen. Absen pulang tidak valid tanpa absen masuk, jadi data pulang ikut terhapus dan pegawai harus melakukan scan masuk ulang. Tindakan ini tidak dapat dibatalkan.`,
+    passwordMessage:
+      "Masukkan password admin untuk menghapus absen masuk beserta seluruh data absensi hari tersebut.",
+    endpoint: (id) => `/attendance/${id}`,
+  },
+  pulang: {
+    title: "Hapus Absen Pulang",
+    passwordTitle: "Konfirmasi Hapus Absen Pulang",
+    confirmMessage: (nama, tanggal) =>
+      `Tindakan ini akan menghapus absen pulang "${nama}" pada tanggal ${tanggal}. Jam pulang, status pulang, lembur, dan lokasi pulang akan dikosongkan. Absen masuk tetap tersimpan dan pegawai dapat melakukan scan pulang ulang. Tindakan ini tidak dapat dibatalkan.`,
+    passwordMessage:
+      "Masukkan password admin untuk menghapus absen pulang ini.",
+    endpoint: (id) => `/attendance/${id}/pulang`,
+  },
+  data: {
+    title: "Hapus Data Absensi",
+    passwordTitle: "Konfirmasi Hapus Data Absensi",
+    confirmMessage: (nama, tanggal) =>
+      `Tindakan ini akan menghapus data absensi "${nama}" pada tanggal ${tanggal} secara permanen. Tindakan ini tidak dapat dibatalkan.`,
+    passwordMessage:
+      "Masukkan password admin untuk menghapus data absensi ini.",
+    endpoint: (id) => `/attendance/${id}`,
+  },
+};
+
 export default function Absensi() {
   const { user } = useAuth();
   const { alert } = useModal();
@@ -54,7 +84,7 @@ export default function Absensi() {
   const [showModal, setShowModal] = useState(false);
   const [editData, setEditData] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteAction, setDeleteAction] = useState(null);
   const [askDeletePassword, setAskDeletePassword] = useState(false);
   const [form, setForm] = useState({
     jam_masuk: "",
@@ -143,6 +173,8 @@ export default function Absensi() {
 
   const openEdit = (row) => {
     setEditData(row);
+    setDeleteAction(null);
+    setAskDeletePassword(false);
     setForm({
       jam_masuk: formatWibTime(row.jam_masuk),
       jam_pulang: formatWibTime(row.jam_pulang),
@@ -185,14 +217,18 @@ export default function Absensi() {
   };
 
   const handleAuthorizedDelete = async (adminPassword) => {
-    if (!deleteTarget?.attendanceId) return;
-    await api.delete(`/attendance/${deleteTarget.attendanceId}`, {
+    if (!deleteAction?.attendanceId) return;
+    const config = DELETE_ACTIONS[deleteAction.type];
+    await api.delete(config.endpoint(deleteAction.attendanceId), {
       data: { adminPassword },
     });
     setAskDeletePassword(false);
-    setDeleteTarget(null);
+    setDeleteAction(null);
+    setShowModal(false);
     await loadData();
   };
+
+  const deleteConfig = deleteAction ? DELETE_ACTIONS[deleteAction.type] : null;
 
   const renderStatus = (s) =>
     s ? (
@@ -246,24 +282,13 @@ export default function Absensi() {
             mobile: "hidden",
             className: "text-right whitespace-nowrap",
             render: (r) => (
-              <div className="flex items-center gap-1 justify-end">
-                <Button variant="row" size="xs" onClick={() => openEdit(r)}>
-                  <i
-                    className="fa-solid fa-pen text-[11px]"
-                    aria-hidden="true"
-                  ></i>
-                  Edit
-                </Button>
-                {r.attendanceId && (
-                  <Button
-                    variant="rowDanger"
-                    size="xs"
-                    onClick={() => setDeleteTarget(r)}
-                  >
-                    Hapus
-                  </Button>
-                )}
-              </div>
+              <Button variant="row" size="xs" onClick={() => openEdit(r)}>
+                <i
+                  className="fa-solid fa-pen text-[11px]"
+                  aria-hidden="true"
+                ></i>
+                Edit
+              </Button>
             ),
           },
         ]
@@ -303,15 +328,6 @@ export default function Absensi() {
             <i className="fa-solid fa-pen text-[11px]" aria-hidden="true"></i>
             Edit
           </Button>
-          {r.attendanceId && (
-            <Button
-              variant="rowDanger"
-              size="xs"
-              onClick={() => setDeleteTarget(r)}
-            >
-              Hapus
-            </Button>
-          )}
         </div>
       )}
     </div>
@@ -429,29 +445,9 @@ export default function Absensi() {
         )}
       </div>
 
-      {canEdit && deleteTarget && !askDeletePassword && (
-        <ConfirmDeleteModal
-          title="Hapus Absensi"
-          message={`Tindakan ini akan menghapus data absensi "${deleteTarget.nama}" pada tanggal ${tanggal} secara permanen. Tindakan ini tidak dapat dibatalkan.`}
-          confirmText={deleteTarget.nama}
-          onCancel={() => setDeleteTarget(null)}
-          onConfirm={() => setAskDeletePassword(true)}
-        />
-      )}
-
-      {canEdit && deleteTarget && askDeletePassword && (
-        <AdminPasswordModal
-          title="Konfirmasi Hapus Absensi"
-          message="Masukkan password admin untuk menghapus data absensi ini."
-          confirmLabel="Hapus"
-          onCancel={() => setAskDeletePassword(false)}
-          onAuthorized={handleAuthorizedDelete}
-        />
-      )}
-
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-          <div className="w-full max-w-sm rounded-panel border border-border bg-surface p-5 shadow-overlay">
+          <div className="w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-panel border border-border bg-surface p-5 shadow-overlay">
             <h2 className="mb-1 text-base font-semibold text-text">
               Edit Absensi - {editData?.nama}
             </h2>
@@ -499,6 +495,66 @@ export default function Absensi() {
                 </select>
               </div>
             </div>
+            {canEdit && editData?.attendanceId && (
+              <div className="mt-4 border-t border-border pt-4">
+                <p className="mb-1 text-xs font-semibold text-text">
+                  Hapus Data
+                </p>
+                <p className="mb-2 text-xs text-text-2">
+                  Aksi hapus memerlukan konfirmasi dan password admin.
+                </p>
+                <div className="flex flex-col gap-2">
+                  {editData.jam_pulang && (
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      className="w-full"
+                      onClick={() =>
+                        setDeleteAction({
+                          type: "pulang",
+                          attendanceId: editData.attendanceId,
+                          nama: editData.nama,
+                        })
+                      }
+                    >
+                      Hapus Absen Pulang
+                    </Button>
+                  )}
+                  {editData.jam_masuk && (
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      className="w-full"
+                      onClick={() =>
+                        setDeleteAction({
+                          type: "masuk",
+                          attendanceId: editData.attendanceId,
+                          nama: editData.nama,
+                        })
+                      }
+                    >
+                      Hapus Absen Masuk
+                    </Button>
+                  )}
+                  {!editData.jam_masuk && (
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      className="w-full"
+                      onClick={() =>
+                        setDeleteAction({
+                          type: "data",
+                          attendanceId: editData.attendanceId,
+                          nama: editData.nama,
+                        })
+                      }
+                    >
+                      Hapus Data Absensi
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
             <div className="mt-5 flex gap-2">
               <Button onClick={handleSave} disabled={saving} className="flex-1">
                 {saving ? "Menyimpan..." : "Simpan"}
@@ -513,6 +569,29 @@ export default function Absensi() {
             </div>
           </div>
         </div>
+      )}
+
+      {canEdit && deleteAction && deleteConfig && !askDeletePassword && (
+        <ConfirmDeleteModal
+          title={deleteConfig.title}
+          message={deleteConfig.confirmMessage(
+            deleteAction.nama,
+            tanggal,
+          )}
+          confirmText={deleteAction.nama}
+          onCancel={() => setDeleteAction(null)}
+          onConfirm={() => setAskDeletePassword(true)}
+        />
+      )}
+
+      {canEdit && deleteAction && deleteConfig && askDeletePassword && (
+        <AdminPasswordModal
+          title={deleteConfig.passwordTitle}
+          message={deleteConfig.passwordMessage}
+          confirmLabel="Hapus"
+          onCancel={() => setAskDeletePassword(false)}
+          onAuthorized={handleAuthorizedDelete}
+        />
       )}
     </div>
   );
