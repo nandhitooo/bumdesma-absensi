@@ -20,6 +20,8 @@ uploads/surat-izin/cuti/*
 !uploads/surat-izin/*/.gitkeep
 uploads/qrcode/*
 !uploads/qrcode/.gitkeep
+uploads/foto-profil/*
+!uploads/foto-profil/.gitkeep
 *.log
 .DS_Store
 
