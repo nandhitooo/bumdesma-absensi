@@ -2,6 +2,10 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const { v4: uuidv4 } = require('uuid');
+const {
+  createUploadFilename,
+  MIME_EXTENSION,
+} = require('../utils/uploadFilename');
 
 const UPLOAD_DIR = path.join(__dirname, '..', '..', 'uploads', 'surat-izin');
 // Lampiran disimpan per kategori (izin/sakit/cuti). Multer menulis dulu ke
@@ -16,7 +20,8 @@ const FOTO_PROFIL_DIR = path.join(
   'uploads',
   'foto-profil',
 );
-for (const dir of [UPLOAD_DIR, STAGING_DIR, FOTO_PROFIL_DIR]) {
+const FOTO_STAGING_DIR = path.join(FOTO_PROFIL_DIR, '_tmp');
+for (const dir of [UPLOAD_DIR, STAGING_DIR, FOTO_PROFIL_DIR, FOTO_STAGING_DIR]) {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 }
 
@@ -31,14 +36,6 @@ for (const dir of [UPLOAD_DIR, STAGING_DIR, FOTO_PROFIL_DIR]) {
 // Content-Type multipart-nya dipalsukan menjadi mime yang diizinkan. Tanpa
 // pemetaan ini, file .html tersimpan apa adanya dan /uploads menyajikannya
 // kembali sebagai text/html (CWE-434 / stored HTML injection).
-const MIME_EXTENSION = Object.freeze({
-  'application/pdf': '.pdf',
-  'image/jpeg': '.jpg',
-  'image/png': '.png',
-  'image/jpg': '.jpg',
-  'application/msword': '.doc', // .doc (legacy)
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
-});
 const ALLOWED_MIME = Object.keys(MIME_EXTENSION);
 const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
@@ -68,21 +65,15 @@ const uploadSuratIzin = multer({
  * (`uploads/surat-izin/<kategori>/<file>`) dan kembalikan path relatifnya
  * (tanpa prefix /uploads) untuk disimpan di `leaves.file_lampiran`.
  */
-// Upload foto profil pegawai: hanya JPG/PNG, maksimal 2 MB. Nama file UUID
-// dan ekstensinya diturunkan dari MIME (bukan originalname), mengikuti pola
-// keamanan yang sama dengan lampiran surat izin di atas.
-const FOTO_MIME_EXTENSION = Object.freeze({
-  'image/jpeg': '.jpg',
-  'image/png': '.png',
-  'image/jpg': '.jpg',
-});
-const FOTO_ALLOWED_MIME = Object.keys(FOTO_MIME_EXTENSION);
+// Upload foto profil pegawai: hanya JPG/PNG, maksimal 2 MB. File masuk staging
+// dengan UUID; nama akhirnya memakai data pegawai dan ekstensi dari MIME.
+const FOTO_ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/jpg'];
 const MAX_FOTO_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
 
 const fotoStorage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, FOTO_PROFIL_DIR),
+  destination: (req, file, cb) => cb(null, FOTO_STAGING_DIR),
   filename: (req, file, cb) => {
-    const ext = FOTO_MIME_EXTENSION[file.mimetype] || '';
+    const ext = MIME_EXTENSION[file.mimetype] || '';
     cb(null, `${uuidv4()}${ext}`);
   },
 });
@@ -104,14 +95,21 @@ const uploadFotoProfil = multer({
   limits: { fileSize: MAX_FOTO_SIZE_BYTES },
 });
 
-function pindahkanKeKategori(file, kategori) {
+function pindahkan(file, targetDir, prefix, user) {
   if (!file) return null;
-  if (!/^[a-z]+$/.test(String(kategori))) {
-    throw new Error(`Kategori lampiran tidak valid: ${kategori}`);
-  }
-  const targetDir = path.join(UPLOAD_DIR, kategori);
   fs.mkdirSync(targetDir, { recursive: true });
-  const targetPath = path.join(targetDir, file.filename);
+  let filename;
+  let targetPath;
+  do {
+    filename = createUploadFilename({
+      prefix,
+      nip: user.nip,
+      name: user.name,
+      mimeType: file.mimetype,
+    });
+    targetPath = path.join(targetDir, filename);
+  } while (fs.existsSync(targetPath));
+
   if (path.resolve(file.path) !== path.resolve(targetPath)) {
     fs.renameSync(file.path, targetPath);
   }
@@ -119,7 +117,25 @@ function pindahkanKeKategori(file, kategori) {
   // jadi metadata ini harus ikut diperbarui ke lokasi yang sekarang.
   file.destination = targetDir;
   file.path = targetPath;
-  return `surat-izin/${kategori}/${file.filename}`;
+  file.filename = filename;
+  return filename;
+}
+
+function pindahkanKeKategori(file, kategori, user) {
+  if (!/^[a-z]+$/.test(String(kategori))) {
+    throw new Error(`Kategori lampiran tidak valid: ${kategori}`);
+  }
+  const filename = pindahkan(
+    file,
+    path.join(UPLOAD_DIR, kategori),
+    kategori,
+    user,
+  );
+  return filename ? `surat-izin/${kategori}/${filename}` : null;
+}
+
+function pindahkanFotoProfil(file, user) {
+  return pindahkan(file, FOTO_PROFIL_DIR, 'foto', user);
 }
 
 module.exports = {
@@ -128,5 +144,7 @@ module.exports = {
   UPLOAD_DIR,
   STAGING_DIR,
   FOTO_PROFIL_DIR,
+  FOTO_STAGING_DIR,
   pindahkanKeKategori,
+  pindahkanFotoProfil,
 };

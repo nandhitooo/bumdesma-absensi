@@ -12,7 +12,10 @@ const {
 const { logActivity } = require("../utils/activityLogger");
 const { sendMail } = require("../utils/mailer");
 const { ROLES, ERROR_CODES } = require("../utils/constants");
-const { FOTO_PROFIL_DIR } = require("../middlewares/upload.middleware");
+const {
+  FOTO_PROFIL_DIR,
+  pindahkanFotoProfil,
+} = require("../middlewares/upload.middleware");
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const OTP_EXPIRY_MINUTES = 15;
@@ -359,7 +362,8 @@ const uploadPhoto = async (req, res) => {
     }
 
     const oldPhotoUrl = user.photo_url;
-    const newPhotoUrl = `/uploads/foto-profil/${req.file.filename}`;
+    const filename = pindahkanFotoProfil(req.file, user);
+    const newPhotoUrl = `/uploads/foto-profil/${filename}`;
 
     user.photo_url = newPhotoUrl;
     await user.save();

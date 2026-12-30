@@ -1,6 +1,6 @@
 'use strict';
 
-// Path relatif foto profil pegawai, mis. /uploads/foto-profil/<uuid>.jpg.
+// Path relatif foto profil pegawai di /uploads/foto-profil.
 module.exports = {
   up: async (queryInterface, Sequelize) => {
     const table = await queryInterface.describeTable('users');

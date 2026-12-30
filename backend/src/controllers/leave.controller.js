@@ -64,6 +64,12 @@ const create = async (req, res) => {
   }
 
   try {
+    const user = await User.findByPk(req.user.id);
+    if (!user) {
+      removeUploadedFileIfAny(req);
+      return failure(res, { statusCode: 404, message: "Akun tidak ditemukan." });
+    }
+
     const leave = await Leave.create({
       user_id: req.user.id,
       jenis,
@@ -72,7 +78,7 @@ const create = async (req, res) => {
       alasan,
       // Lampiran disimpan per kategori: /uploads/surat-izin/<jenis>/<file>
       file_lampiran: req.file
-        ? `/uploads/${pindahkanKeKategori(req.file, jenis)}`
+        ? `/uploads/${pindahkanKeKategori(req.file, jenis, user)}`
         : null,
       status: LEAVE_STATUS.PENDING,
     });
