@@ -21,6 +21,7 @@ const ACTION_LABELS = {
   CHANGE_PASSWORD: "Ganti Password",
   CHANGE_USERNAME: "Ganti Username",
   UPDATE_EMAIL: "Perbarui Email",
+  UPLOAD_FOTO_PROFIL: "Perbarui Foto Profil",
   FORGOT_PASSWORD: "Lupa Password",
   RESET_PASSWORD: "Reset Password",
   CREATE_USER: "Tambah Pegawai",

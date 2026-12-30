@@ -9,7 +9,14 @@ const UPLOAD_DIR = path.join(__dirname, '..', '..', 'uploads', 'surat-izin');
 // sedang dialirkan (urutan part multipart ditentukan client); controller
 // memindahkan file setelah validasinya lolos.
 const STAGING_DIR = path.join(UPLOAD_DIR, '_tmp');
-for (const dir of [UPLOAD_DIR, STAGING_DIR]) {
+const FOTO_PROFIL_DIR = path.join(
+  __dirname,
+  '..',
+  '..',
+  'uploads',
+  'foto-profil',
+);
+for (const dir of [UPLOAD_DIR, STAGING_DIR, FOTO_PROFIL_DIR]) {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 }
 
@@ -61,6 +68,42 @@ const uploadSuratIzin = multer({
  * (`uploads/surat-izin/<kategori>/<file>`) dan kembalikan path relatifnya
  * (tanpa prefix /uploads) untuk disimpan di `leaves.file_lampiran`.
  */
+// Upload foto profil pegawai: hanya JPG/PNG, maksimal 2 MB. Nama file UUID
+// dan ekstensinya diturunkan dari MIME (bukan originalname), mengikuti pola
+// keamanan yang sama dengan lampiran surat izin di atas.
+const FOTO_MIME_EXTENSION = Object.freeze({
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/jpg': '.jpg',
+});
+const FOTO_ALLOWED_MIME = Object.keys(FOTO_MIME_EXTENSION);
+const MAX_FOTO_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
+
+const fotoStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, FOTO_PROFIL_DIR),
+  filename: (req, file, cb) => {
+    const ext = FOTO_MIME_EXTENSION[file.mimetype] || '';
+    cb(null, `${uuidv4()}${ext}`);
+  },
+});
+
+const fotoFileFilter = (req, file, cb) => {
+  if (!FOTO_ALLOWED_MIME.includes(file.mimetype)) {
+    const err = new Error(
+      'Format foto tidak didukung. Gunakan JPG atau PNG.',
+    );
+    err.statusCode = 422;
+    return cb(err);
+  }
+  cb(null, true);
+};
+
+const uploadFotoProfil = multer({
+  storage: fotoStorage,
+  fileFilter: fotoFileFilter,
+  limits: { fileSize: MAX_FOTO_SIZE_BYTES },
+});
+
 function pindahkanKeKategori(file, kategori) {
   if (!file) return null;
   if (!/^[a-z]+$/.test(String(kategori))) {
@@ -79,4 +122,11 @@ function pindahkanKeKategori(file, kategori) {
   return `surat-izin/${kategori}/${file.filename}`;
 }
 
-module.exports = { uploadSuratIzin, UPLOAD_DIR, STAGING_DIR, pindahkanKeKategori };
+module.exports = {
+  uploadSuratIzin,
+  uploadFotoProfil,
+  UPLOAD_DIR,
+  STAGING_DIR,
+  FOTO_PROFIL_DIR,
+  pindahkanKeKategori,
+};

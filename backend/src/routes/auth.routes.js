@@ -1,6 +1,8 @@
 const router = require("express").Router();
 const asyncHandler = require("../middlewares/asyncHandler");
-const { authenticate } = require("../middlewares/auth.middleware");
+const { authenticate, authorize } = require("../middlewares/auth.middleware");
+const { uploadFotoProfil } = require("../middlewares/upload.middleware");
+const { ROLES } = require("../utils/constants");
 const ctrl = require("../controllers/auth.controller");
 
 router.post("/login", asyncHandler(ctrl.login));
@@ -17,6 +19,13 @@ router.post(
   asyncHandler(ctrl.changeUsername),
 );
 router.post("/email", authenticate, asyncHandler(ctrl.updateEmail));
+router.post(
+  "/photo",
+  authenticate,
+  authorize(ROLES.PEGAWAI),
+  uploadFotoProfil.single("photo"),
+  asyncHandler(ctrl.uploadPhoto),
+);
 // Belum login (pegawai lupa password) -> TIDAK melewati authenticate.
 router.post("/forgot-password", asyncHandler(ctrl.forgotPassword));
 router.post("/reset-password", asyncHandler(ctrl.resetPassword));

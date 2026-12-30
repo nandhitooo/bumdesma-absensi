@@ -1,5 +1,7 @@
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
 const { User, AdminAccount } = require("../models");
 const { success, failure } = require("../utils/response");
 const {
@@ -10,6 +12,7 @@ const {
 const { logActivity } = require("../utils/activityLogger");
 const { sendMail } = require("../utils/mailer");
 const { ROLES, ERROR_CODES } = require("../utils/constants");
+const { FOTO_PROFIL_DIR } = require("../middlewares/upload.middleware");
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const OTP_EXPIRY_MINUTES = 15;
@@ -329,6 +332,66 @@ const updateEmail = async (req, res) => {
   });
 };
 
+async function removeFileQuietly(filePath) {
+  if (!filePath) return;
+  try {
+    await fs.promises.unlink(filePath);
+  } catch (_) {
+    // Abaikan: file mungkin sudah tidak ada.
+  }
+}
+
+// POST /api/auth/photo  (Pegawai - unggah/ganti foto profil sendiri)
+// Multipart field "photo": JPG/PNG maksimal 2 MB. File baru disimpan lebih
+// dulu, baru foto lama dihapus setelah tersimpan di database.
+const uploadPhoto = async (req, res) => {
+  if (!req.file)
+    return failure(res, {
+      statusCode: 422,
+      message: "File foto wajib diunggah pada field 'photo'.",
+    });
+
+  try {
+    const user = await User.findByPk(req.user.id);
+    if (!user) {
+      await removeFileQuietly(req.file.path);
+      return failure(res, { statusCode: 404, message: "Akun tidak ditemukan." });
+    }
+
+    const oldPhotoUrl = user.photo_url;
+    const newPhotoUrl = `/uploads/foto-profil/${req.file.filename}`;
+
+    user.photo_url = newPhotoUrl;
+    await user.save();
+
+    // Hapus foto lama SETELAH foto baru tersimpan di database.
+    if (
+      oldPhotoUrl &&
+      oldPhotoUrl !== newPhotoUrl &&
+      oldPhotoUrl.startsWith("/uploads/foto-profil/")
+    ) {
+      const oldFileName = path.basename(oldPhotoUrl);
+      if (oldFileName && oldFileName !== path.basename(newPhotoUrl)) {
+        await removeFileQuietly(path.join(FOTO_PROFIL_DIR, oldFileName));
+      }
+    }
+
+    await logActivity(
+      req,
+      "UPLOAD_FOTO_PROFIL",
+      "Pegawai memperbarui foto profil",
+    );
+
+    return success(res, {
+      message: "Foto profil berhasil diperbarui.",
+      data: { photo_url: user.photo_url },
+    });
+  } catch (err) {
+    await removeFileQuietly(req.file.path);
+    throw err;
+  }
+};
+
 // POST /api/auth/forgot-password
 // Langkah 1 dari alur "Lupa Password" di mobile app (belum login sama
 // sekali, jadi tidak lewat middleware authenticate). Pegawai mengirim NIP,
@@ -571,6 +634,7 @@ module.exports = {
   changePassword,
   changeUsername,
   updateEmail,
+  uploadPhoto,
   forgotPassword,
   resetPassword,
   me,

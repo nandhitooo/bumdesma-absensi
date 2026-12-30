@@ -6,7 +6,7 @@ import Button from "../components/Button";
 import Panel from "../components/Panel";
 import Table from "../components/Table";
 import StatusBadge from "../components/StatusBadge";
-import api, { getErrorMessage } from "../lib/api";
+import api, { getErrorMessage, FILE_BASE_URL } from "../lib/api";
 import { useAuth } from "../context/useAuth";
 import { useModal } from "../context/useModal";
 
@@ -192,6 +192,26 @@ export default function Pegawai() {
     }
   };
 
+  const pegawaiAvatar = (p) => {
+    const initial = (p.name?.trim()?.[0] ?? "?").toUpperCase();
+    const src = p.photo_url ? `${FILE_BASE_URL}${p.photo_url}` : null;
+    return (
+      <span className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-soft text-xs font-semibold text-primary">
+        {initial}
+        {src && (
+          <img
+            src={src}
+            alt={`Foto ${p.name}`}
+            className="absolute inset-0 h-full w-full object-cover"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+          />
+        )}
+      </span>
+    );
+  };
+
   const statusBadge = (p) => (
     <StatusBadge tone={p.status === "active" ? "success" : "neutral"}>
       {p.status === "active" ? "Aktif" : "Non-Aktif"}
@@ -232,7 +252,10 @@ export default function Pegawai() {
       header: "Nama",
       mobile: "primary",
       render: (p) => (
-        <span className="font-medium text-text break-words">{p.name}</span>
+        <div className="flex min-w-0 items-center gap-2">
+          {pegawaiAvatar(p)}
+          <span className="font-medium text-text break-words">{p.name}</span>
+        </div>
       ),
     },
     {
@@ -292,11 +315,16 @@ export default function Pegawai() {
   const renderMobileRow = (p) => (
     <div className="flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="text-sm font-medium text-text break-words">
-            {p.name}
+        <div className="flex min-w-0 items-center gap-3">
+          {pegawaiAvatar(p)}
+          <div className="min-w-0">
+            <div className="text-sm font-medium text-text break-words">
+              {p.name}
+            </div>
+            <div className="text-xs text-text-2 mt-0.5">
+              {p.jabatan || "-"}
+            </div>
           </div>
-          <div className="text-xs text-text-2 mt-0.5">{p.jabatan || "-"}</div>
         </div>
         {statusControl(p)}
       </div>

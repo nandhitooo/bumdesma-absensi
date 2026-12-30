@@ -72,6 +72,11 @@ User.init(
       type: DataTypes.STRING(20),
       allowNull: true,
     },
+    photo_url: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      comment: "Path relatif foto profil pegawai di /uploads/foto-profil",
+    },
     status: {
       type: DataTypes.ENUM(...Object.values(USER_STATUS)),
       allowNull: false,
