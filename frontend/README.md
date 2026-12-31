@@ -263,6 +263,28 @@ menyalin logo ke `public/logo.png`.
 
 ---
 
+## Build production
+
+Dengan Docker Compose (lihat `docker-compose.yml` di root):
+
+```bash
+# di root monorepo
+npm run build                    # build statis ke frontend/dist (VITE_API_BASE_URL=/api)
+# atau lewat Docker (build + serve nginx). Build arg default sudah /api:
+docker compose build frontend
+docker compose up -d frontend
+```
+
+- `VITE_API_BASE_URL` production = `/api` (same-origin). Nginx memproksi `/api/`,
+  `/uploads/`, dan `/health` ke container `backend:5000`, dan fallback SPA ke
+  `index.html`.
+- `index.html` tidak di-cache; aset ber-hash di-cache 7 hari.
+- Untuk build statis tanpa Docker, salin `frontend/.env.example` menjadi
+  `frontend/.env` dan pastikan `VITE_API_BASE_URL=/api`, lalu arahkan nginx ke
+  `frontend/dist` dengan konfigurasi yang sama seperti `frontend/nginx.conf`.
+
+---
+
 ## Catatan CORS
 
 Backend membaca daftar origin dari env `CORS_ORIGINS` (dipisah koma). Jika
