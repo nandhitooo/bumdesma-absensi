@@ -12,6 +12,7 @@
     "db:seed": "sequelize-cli db:seed:all",
     "db:seed:undo": "sequelize-cli db:seed:undo:all",
     "db:reset": "sequelize-cli db:migrate:undo:all && sequelize-cli db:migrate && sequelize-cli db:seed:all",
+    "admin:create": "node scripts/create-admin.js",
     "push:check": "node scripts/check-push.js",
     "attachments:migrate": "node scripts/migrate-leave-attachments.js",
     "test": "node --test",

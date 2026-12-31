@@ -6,6 +6,14 @@ const bcrypt = require('bcryptjs');
 // username + password dari Website.
 module.exports = {
   up: async (queryInterface) => {
+    // Akun admin/pimpinan dengan password default TIDAK boleh ada di production.
+    // Buat akun pertama dengan: npm run admin:create -w backend (lihat scripts/create-admin.js).
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "Seeder akun admin default diblokir di production. Pakai: npm run admin:create -w backend",
+      );
+    }
+
     const now = new Date();
     const hash = (plain) => bcrypt.hashSync(plain, 10);
 

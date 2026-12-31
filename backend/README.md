@@ -237,6 +237,37 @@ stub, piket-rotation menguji logika tanggal murni).
 | Pegawai contoh | App mobile (NIP) | `001` | `Pegawai@123` (wajib ganti password saat login pertama) |
 | Pegawai demo | App mobile (NIP) | `3124510004` | `12345678` (email sudah terisi) |
 
+### Production: migrasi database & akun admin pertama
+
+Di production jangan jalankan `db:seed`: seeder berisi password default dan
+seeder akun admin diblokir saat `NODE_ENV=production`. Langkah singkat dengan
+Docker Compose:
+
+```bash
+# 1. Salin backend/.env.example -> backend/.env, isi DB_PASSWORD, JWT_SECRET,
+#    JWT_REFRESH_SECRET, CORS_ORIGINS, SMTP_*, dan GOOGLE_APPLICATION_CREDENTIALS.
+
+# 2. Migrasi database (service `migrate` juga berjalan otomatis saat `up`)
+docker compose run --rm migrate
+
+# 3. Buat akun Admin pertama tanpa password default
+docker compose run --rm --no-deps backend \
+  node scripts/create-admin.js --username admin --name "Administrator BUMDESMA" --role admin
+# Password acak kuat dicetak sekali di layar; akun wajib ganti password saat
+# login pertama. Bisa juga pakai --password '...' (minimal 10 karakter) atau
+# env ADMIN_PASSWORD.
+
+# 4. Cek kesehatan backend
+curl -f http://127.0.0.1:5000/health
+```
+
+Catatan production:
+- File upload (lampiran surat izin + gambar QR) ada di `backend/uploads` (di-mount dari host).
+- Database PostgreSQL memakai volume `db_data` (persisten).
+- File service account Firebase disimpan di `backend/secrets/` (di-mount read-only, di luar image) dan diarahkan lewat `GOOGLE_APPLICATION_CREDENTIALS=/app/backend/secrets/<nama-file>.json`.
+- `NODE_ENV=production`, `TRUST_PROXY=1`, dan `CORS_ORIGINS` wajib diisi (lihat `.env.example`).
+- Health check tersedia di `GET /health` (backend dan proxy nginx).
+
 ## Ringkasan Endpoint API
 
 Seluruh endpoint (kecuali login/refresh/lupa password) memerlukan header
