@@ -205,6 +205,9 @@ Selain `npm run dev:all`, seluruh stack bisa dijalankan lewat Docker Compose:
 PostgreSQL, migrasi otomatis, backend, dan frontend (hasil build Vite yang
 disajikan nginx).
 
+> Untuk deployment production (server Ubuntu, HTTPS Let's Encrypt, buat admin
+> pertama, backup/restore, update), ikuti [DEPLOY.md](DEPLOY.md).
+
 ```bash
 docker compose up -d --build      # build image + jalankan semua service
 docker compose ps                 # cek status (backend & db harus "healthy")
@@ -236,12 +239,16 @@ Catatan:
   `DB_PASSWORD=rahasia docker compose up -d`.
 - `backend/.env` wajib ada (dibaca sebagai `env_file`); `DB_HOST`/`DB_PORT`
   otomatis diarahkan ke service `db`.
-- Migrasi jalan otomatis, **seeder tidak**. Jalankan sekali untuk membuat akun:
-  `docker compose run --rm backend npx sequelize-cli db:seed:all`.
+- Migrasi jalan otomatis, **seeder tidak**. Untuk development, seeder bisa
+  membuat data contoh: `docker compose run --rm backend npx sequelize-cli db:seed:all`.
+  Untuk production buat akun Admin tanpa password default:
+  `docker compose run --rm --no-deps backend node scripts/create-admin.js --username admin --role admin`
+  (seeder akun admin diblokir saat `NODE_ENV=production`).
 - Port host bisa diganti kalau bentrok, mis.
   `FRONTEND_PORT=8081 BACKEND_PORT=5001 docker compose up -d`.
-- `TRUST_PROXY=1` di-set untuk backend supaya rate limiter membaca IP klien
-  asli dari `X-Forwarded-For` di balik nginx.
+- `TRUST_PROXY` default `1` untuk backend supaya rate limiter membaca IP klien
+  asli dari `X-Forwarded-For` di balik nginx container. Set `TRUST_PROXY=2` di
+  `.env` root bila ada reverse proxy TLS tambahan di host (lihat [DEPLOY.md](DEPLOY.md)).
 - Untuk push FCM di Docker, letakkan file service account di
   `backend/secrets/` (folder ini di-mount read-only ke container) dan isi
   `GOOGLE_APPLICATION_CREDENTIALS` dengan path relatif terhadap root backend.

@@ -50,9 +50,11 @@ services:
       DB_NAME: ${DB_NAME:-bumdesma_absensi}
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-postgres}
-      # Request masuk lewat nginx (satu hop proxy), jadi rate limiter perlu
-      # membaca IP klien asli dari X-Forwarded-For.
-      TRUST_PROXY: "1"
+      # Jumlah hop reverse proxy tepercaya. Default 1 = hanya nginx container
+      # frontend yang di depan backend (akses langsung / dev). Kalau ada
+      # reverse proxy TLS tambahan di host (nginx + Let's Encrypt), set
+      # TRUST_PROXY=2 di .env root repo supaya rate limiter membaca IP klien.
+      TRUST_PROXY: ${TRUST_PROXY:-1}
     depends_on:
       db:
         condition: service_healthy
