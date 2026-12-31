@@ -24,6 +24,11 @@ const PERIOD_TYPES = [
   { id: "tahunan", label: "Tahunan", icon: "fa-calendar-days" },
 ];
 
+function toCount(value) {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
 function formatLong(dateStr) {
   return formatDateLongID(dateStr);
 }
@@ -122,6 +127,31 @@ export default function Laporan() {
   };
 
   const totalKehadiran = recap ? recap.tepatWaktu + recap.terlambat : 0;
+
+  // Rincian izin_cuti per jenis pengajuan (izin/sakit/cuti). Sisa tanpa data
+  // leave approved tampil sebagai "Izin/Cuti".
+  const izinCutiTotal = recap?.izinCuti ?? 0;
+  const izinCutiDetail = recap?.izinCutiDetail || {};
+  const izinCutiItems = [
+    { label: "Izin", value: toCount(izinCutiDetail.izin), dot: "bg-info" },
+    {
+      label: "Sakit",
+      value: toCount(izinCutiDetail.sakit),
+      dot: "bg-[#BE185D]",
+    },
+    { label: "Cuti", value: toCount(izinCutiDetail.cuti), dot: "bg-[#6D28D9]" },
+  ];
+  const izinCutiLainnya = Math.max(
+    izinCutiTotal - izinCutiItems.reduce((sum, item) => sum + item.value, 0),
+    0,
+  );
+  if (izinCutiLainnya > 0) {
+    izinCutiItems.push({
+      label: "Izin/Cuti",
+      value: izinCutiLainnya,
+      dot: "bg-info",
+    });
+  }
 
   return (
     <div className="flex-1 flex flex-col bg-background min-h-screen min-w-0">
@@ -237,6 +267,7 @@ export default function Laporan() {
               <StatCard
                 label="Total Izin/Cuti"
                 value={recap.izinCuti}
+                breakdown={izinCutiTotal > 0 ? izinCutiItems : undefined}
               />
               <StatCard label="Total Alpa" value={recap.alpa} />
               <StatCard

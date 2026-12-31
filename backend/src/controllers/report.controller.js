@@ -4,6 +4,11 @@ const { failure, success } = require("../utils/response");
 const { logActivity } = require("../utils/activityLogger");
 const { ATTENDANCE_STATUS, CHECKOUT_STATUS } = require("../utils/constants");
 const {
+  loadLeaveJenisMapForRows,
+  attachJenisIzin,
+  summarizeIzinCuti,
+} = require("../utils/attendanceReportData");
+const {
   buildAttendanceGridWorkbook,
 } = require("../utils/attendanceGridReport");
 const { streamAttendanceGridPdf } = require("../utils/attendanceGridPdf");
@@ -41,6 +46,9 @@ const summary = async (req, res) => {
   }
 
   const rows = await fetchRecap({ start, end, user_id });
+  const plainRows = rows.map((r) => r.toJSON());
+  const leaveJenisMap = await loadLeaveJenisMapForRows(plainRows);
+  const rowsWithJenis = attachJenisIzin(plainRows, leaveJenisMap);
 
   const recap = {
     totalRecords: rows.length,
@@ -51,6 +59,7 @@ const summary = async (req, res) => {
     alpa: rows.filter((r) => r.status === ATTENDANCE_STATUS.ALPA).length,
     izinCuti: rows.filter((r) => r.status === ATTENDANCE_STATUS.IZIN_CUTI)
       .length,
+    izinCutiDetail: summarizeIzinCuti(rowsWithJenis),
     lembur: rows.filter((r) => r.checkout_status === CHECKOUT_STATUS.LEMBUR)
       .length,
     totalOvertimeMinutes: rows.reduce(
@@ -59,7 +68,9 @@ const summary = async (req, res) => {
     ),
   };
 
-  return success(res, { data: { periode: { start, end }, recap, rows } });
+  return success(res, {
+    data: { periode: { start, end }, recap, rows: rowsWithJenis },
+  });
 };
 
 // GET /api/reports/attendance/export?start=&end=&format=pdf|xlsx&type=harian|mingguan|bulanan|tahunan

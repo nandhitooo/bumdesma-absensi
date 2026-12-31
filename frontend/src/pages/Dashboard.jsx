@@ -110,8 +110,32 @@ function DashboardContent({ summary, activities, totalAbsensi }) {
   const hadir = toCount(summary.hadir);
   const terlambat = toCount(summary.terlambat);
   const izinCuti = toCount(summary.izinCuti);
+  const izinCutiDetail = summary.izinCutiDetail || {};
+  const izin = toCount(izinCutiDetail.izin);
+  const sakit = toCount(izinCutiDetail.sakit);
+  const cuti = toCount(izinCutiDetail.cuti);
+  // Sisa izin_cuti tanpa data leave approved (tampil sebagai "Izin/Cuti").
+  const izinCutiLainnya = Math.max(izinCuti - izin - sakit - cuti, 0);
   const lembur = toCount(summary.lembur);
   const belumAbsen = toCount(summary.belumAbsen);
+
+  // Rincian izin_cuti per jenis pengajuan (izin/sakit/cuti) ditambah
+  // fallback "Izin/Cuti" bila ada yang tidak punya data leave.
+  const izinCutiItems = [
+    { key: "izin", label: "Izin", value: izin, colorClass: "bg-info" },
+    { key: "sakit", label: "Sakit", value: sakit, colorClass: "bg-[#BE185D]" },
+    { key: "cuti", label: "Cuti", value: cuti, colorClass: "bg-[#6D28D9]" },
+    ...(izinCutiLainnya > 0
+      ? [
+          {
+            key: "izin_cuti",
+            label: "Izin/Cuti",
+            value: izinCutiLainnya,
+            colorClass: "bg-info",
+          },
+        ]
+      : []),
+  ];
 
   // Backend: "hadir" = record dengan jam_masuk, termasuk yang terlambat.
   const tepatWaktu = Math.max(hadir - terlambat, 0);
@@ -129,12 +153,12 @@ function DashboardContent({ summary, activities, totalAbsensi }) {
       value: terlambat,
       barClass: "bg-warning",
     },
-    {
-      key: "izin_cuti",
-      label: "Izin/Cuti",
-      value: izinCuti,
-      barClass: "bg-info",
-    },
+    ...izinCutiItems.map((item) => ({
+      key: item.key,
+      label: item.label,
+      value: item.value,
+      barClass: item.colorClass,
+    })),
     {
       key: "belum_absen",
       label: "Belum absen",
@@ -163,12 +187,12 @@ function DashboardContent({ summary, activities, totalAbsensi }) {
       value: belumAbsen,
       dotClass: "bg-text-2",
     },
-    {
-      key: "izin_cuti",
-      label: "Izin/Cuti",
-      value: izinCuti,
-      dotClass: "bg-info",
-    },
+    ...izinCutiItems.map((item) => ({
+      key: item.key,
+      label: item.label,
+      value: item.value,
+      dotClass: item.colorClass,
+    })),
     {
       key: "lembur",
       label: "Lembur",

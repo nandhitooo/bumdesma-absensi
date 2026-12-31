@@ -115,6 +115,84 @@ function buildRangeDateList(start, end) {
   return dates;
 }
 
+// Membangun peta `${userId}|${tanggal}` -> 'izin'|'sakit'|'cuti' dari leave
+// berstatus approved yang mencakup rentang [start, end]. Satu query untuk
+// seluruh pegawai (tanpa N+1).
+async function loadLeaveJenisMap({ userIds, start, end }) {
+  const leaveJenisMap = new Map();
+  if (!userIds || userIds.length === 0) return leaveJenisMap;
+
+  const leaves = await Leave.findAll({
+    where: {
+      user_id: { [Op.in]: userIds },
+      status: "approved",
+      tanggal_mulai: { [Op.lte]: end },
+      tanggal_selesai: { [Op.gte]: start },
+    },
+  });
+  for (const l of leaves) {
+    const from = l.tanggal_mulai > start ? l.tanggal_mulai : start;
+    const to = l.tanggal_selesai < end ? l.tanggal_selesai : end;
+    let cursor = from;
+    // Batas pengaman supaya tidak looping tak terkendali jika data tidak wajar
+    let guard = 0;
+    while (cursor <= to && guard < 1000) {
+      leaveJenisMap.set(`${l.user_id}|${cursor}`, l.jenis);
+      cursor = addDaysISO(cursor, 1);
+      guard += 1;
+    }
+  }
+  return leaveJenisMap;
+}
+
+// Sama seperti loadLeaveJenisMap(), tetapi rentang tanggal diambil dari daftar
+// baris absensi (masing-masing punya user_id dan tanggal).
+async function loadLeaveJenisMapForRows(rows) {
+  const userIds = [...new Set(rows.map((r) => r.user_id).filter(Boolean))];
+  const dates = rows
+    .map((r) => r.tanggal)
+    .filter(Boolean)
+    .sort();
+  if (userIds.length === 0 || dates.length === 0) return new Map();
+  return loadLeaveJenisMap({
+    userIds,
+    start: dates[0],
+    end: dates[dates.length - 1],
+  });
+}
+
+// Menambahkan field `jenis_izin` ke baris absensi (objek biasa). Nilainya
+// 'izin'|'sakit'|'cuti' dari leave approved yang mencakup user + tanggal, atau
+// null bila tidak ada (mis. status izin_cuti hasil edit manual admin).
+function attachJenisIzin(rows, leaveJenisMap) {
+  return rows.map((row) => ({
+    ...row,
+    jenis_izin:
+      row.status === "izin_cuti"
+        ? leaveJenisMap.get(`${row.user_id}|${row.tanggal}`) || null
+        : null,
+  }));
+}
+
+// Rincian jumlah status izin_cuti per jenis untuk recap. `lainnya` = status
+// izin_cuti tanpa data leave approved (tampil sebagai "Izin/Cuti").
+function summarizeIzinCuti(rows) {
+  const detail = { izin: 0, sakit: 0, cuti: 0, lainnya: 0 };
+  for (const row of rows) {
+    if (row.status !== "izin_cuti") continue;
+    if (
+      row.jenis_izin === "izin" ||
+      row.jenis_izin === "sakit" ||
+      row.jenis_izin === "cuti"
+    ) {
+      detail[row.jenis_izin] += 1;
+    } else {
+      detail.lainnya += 1;
+    }
+  }
+  return detail;
+}
+
 // === Pengambilan data dari database untuk seluruh rentang laporan sekaligus,
 // supaya tidak perlu query berulang per bulan pada laporan tahunan ===
 async function loadReportData({ overallStart, overallEnd, userId }) {
@@ -139,27 +217,13 @@ async function loadReportData({ overallStart, overallEnd, userId }) {
       attendanceMap.set(`${a.user_id}|${a.tanggal}`, a);
     }
 
-    const leaves = await Leave.findAll({
-      where: {
-        user_id: { [Op.in]: userIds },
-        status: "approved",
-        tanggal_mulai: { [Op.lte]: overallEnd },
-        tanggal_selesai: { [Op.gte]: overallStart },
-      },
+    const loadedLeaveJenisMap = await loadLeaveJenisMap({
+      userIds,
+      start: overallStart,
+      end: overallEnd,
     });
-    for (const l of leaves) {
-      const from =
-        l.tanggal_mulai > overallStart ? l.tanggal_mulai : overallStart;
-      const to =
-        l.tanggal_selesai < overallEnd ? l.tanggal_selesai : overallEnd;
-      let cursor = from;
-      // Batas pengaman supaya tidak looping tak terkendali jika data tidak wajar
-      let guard = 0;
-      while (cursor <= to && guard < 1000) {
-        leaveJenisMap.set(`${l.user_id}|${cursor}`, l.jenis);
-        cursor = addDaysISO(cursor, 1);
-        guard += 1;
-      }
+    for (const [key, jenis] of loadedLeaveJenisMap) {
+      leaveJenisMap.set(key, jenis);
     }
 
     const piketRows = await PiketSchedule.findAll({
@@ -291,6 +355,10 @@ module.exports = {
   normalizeHolidays,
   findHoliday,
   buildRangeDateList,
+  loadLeaveJenisMap,
+  loadLeaveJenisMapForRows,
+  attachJenisIzin,
+  summarizeIzinCuti,
   loadReportData,
   statusCell,
   timeCell,

@@ -28,6 +28,20 @@ const STATUS_LABEL = {
   lembur: "Lembur",
 };
 
+// Label status izin_cuti mengikuti jenis pengajuan di leaves.jenis.
+// Fallback "Izin/Cuti" bila tidak ada data leave (mis. edit manual admin).
+const JENIS_IZIN_LABEL = {
+  izin: "Izin",
+  sakit: "Sakit",
+  cuti: "Cuti",
+};
+
+function statusLabel(status, jenisIzin) {
+  if (status === "izin_cuti")
+    return JENIS_IZIN_LABEL[jenisIzin] || STATUS_LABEL.izin_cuti;
+  return STATUS_LABEL[status] || status;
+}
+
 const STATUS_TONE = {
   tepat_waktu: "success",
   terlambat: "warning",
@@ -157,6 +171,7 @@ export default function Absensi() {
       jam_masuk: rec?.jam_masuk ?? null,
       jam_pulang: rec?.jam_pulang ?? null,
       status: rec?.status ?? null,
+      jenis_izin: rec?.jenis_izin ?? null,
     };
   });
 
@@ -230,10 +245,10 @@ export default function Absensi() {
 
   const deleteConfig = deleteAction ? DELETE_ACTIONS[deleteAction.type] : null;
 
-  const renderStatus = (s) =>
+  const renderStatus = (s, jenisIzin) =>
     s ? (
       <StatusBadge tone={STATUS_TONE[s] || "neutral"}>
-        {STATUS_LABEL[s] || s}
+        {statusLabel(s, jenisIzin)}
       </StatusBadge>
     ) : (
       <StatusBadge tone="neutral">Belum Absen</StatusBadge>
@@ -272,7 +287,7 @@ export default function Absensi() {
       header: "Status",
       mobile: "hidden",
       className: "whitespace-nowrap",
-      render: (r) => renderStatus(r.status),
+      render: (r) => renderStatus(r.status, r.jenis_izin),
     },
     ...(canEdit
       ? [
@@ -304,7 +319,7 @@ export default function Absensi() {
           </div>
           <div className="text-xs text-text-2 mt-0.5">{r.jabatan || "-"}</div>
         </div>
-        {renderStatus(r.status)}
+        {renderStatus(r.status, r.jenis_izin)}
       </div>
 
       <dl className="grid grid-cols-2 gap-2 text-xs">

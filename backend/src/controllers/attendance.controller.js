@@ -13,6 +13,11 @@ const { getSettingsMap } = require("../utils/settingsHelper");
 const { parsePagination } = require("../utils/pagination");
 const { logActivity } = require("../utils/activityLogger");
 const {
+  loadLeaveJenisMapForRows,
+  attachJenisIzin,
+  summarizeIzinCuti,
+} = require("../utils/attendanceReportData");
+const {
   todayDateOnly,
   combineDateAndTimeWib,
   weekdayOfDateOnly,
@@ -415,8 +420,11 @@ const getAll = async (req, res) => {
     offset,
   });
 
+  const plainRows = rows.map((r) => r.toJSON());
+  const leaveJenisMap = await loadLeaveJenisMapForRows(plainRows);
+
   return success(res, {
-    data: rows,
+    data: attachJenisIzin(plainRows, leaveJenisMap),
     meta: { total: count, page, limit },
   });
 };
@@ -441,6 +449,11 @@ const dashboardSummary = async (req, res) => {
   const lembur = records.filter(
     (r) => r.checkout_status === CHECKOUT_STATUS.LEMBUR,
   ).length;
+  const plainRecords = records.map((r) => r.toJSON());
+  const leaveJenisMap = await loadLeaveJenisMapForRows(plainRecords);
+  const izinCutiDetail = summarizeIzinCuti(
+    attachJenisIzin(plainRecords, leaveJenisMap),
+  );
   const belumAbsen = Math.max(totalPegawai - records.length, 0);
 
   return success(res, {
@@ -450,6 +463,7 @@ const dashboardSummary = async (req, res) => {
       hadir,
       terlambat,
       izinCuti,
+      izinCutiDetail,
       lembur,
       belumAbsen,
     },
