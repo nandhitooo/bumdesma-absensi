@@ -575,7 +575,10 @@ export default function Pengaturan() {
   // baru). Index dipakai, bukan referensi object, karena getHolidays()
   // membuat object baru setiap render.
   const [holidayFilterMonth, setHolidayFilterMonth] = useState("");
-  const [holidayFilterYear, setHolidayFilterYear] = useState("");
+  // Default filter tahun ke tahun berjalan (kalender WIB).
+  const [holidayFilterYear, setHolidayFilterYear] = useState(() =>
+    todayWibISO().slice(0, 4),
+  );
   const [holidayFilterStatus, setHolidayFilterStatus] = useState("semua");
   const [editingHolidayIndex, setEditingHolidayIndex] = useState(null);
   const [holidayToDelete, setHolidayToDelete] = useState(null);
@@ -757,17 +760,20 @@ export default function Pengaturan() {
   const cards = allCards.filter((c) => isAdmin || !c.adminOnly);
 
   const today = todayWibISO();
+  const currentYear = today.slice(0, 4);
 
   // Tahun-tahun yang tersedia untuk dropdown filter, diambil dari tanggal
-  // mulai/selesai seluruh entri libur (selalu terurut menaik, unik).
+  // mulai/selesai seluruh entri libur ditambah tahun berjalan (selalu terurut
+  // menaik, unik). Tahun berjalan ikut supaya opsi default selalu ada.
   const holidayYears = Array.from(
-    new Set(
-      holidays.flatMap((h) =>
+    new Set([
+      currentYear,
+      ...holidays.flatMap((h) =>
         [h.tanggal_mulai?.slice(0, 4), h.tanggal_selesai?.slice(0, 4)].filter(
           Boolean,
         ),
       ),
-    ),
+    ]),
   ).sort();
 
   // Daftar hari libur yang sudah difilter berdasarkan bulan/tahun terpilih
@@ -798,7 +804,9 @@ export default function Pengaturan() {
     .sort((a, b) => a.tanggal_mulai.localeCompare(b.tanggal_mulai));
 
   const holidayFilterActive =
-    holidayFilterMonth || holidayFilterYear || holidayFilterStatus !== "semua";
+    holidayFilterMonth ||
+    holidayFilterYear !== currentYear ||
+    holidayFilterStatus !== "semua";
 
   const renderJadwalAction = (ws) =>
     isAdmin ? (
@@ -1022,9 +1030,9 @@ export default function Pengaturan() {
               title={
                 <span className="flex flex-wrap items-center gap-2">
                   Hari Libur Nasional
-                  {holidays.length > 0 && (
+                  {filteredHolidays.length > 0 && (
                     <StatusBadge tone="neutral" dot={false}>
-                      {holidays.length}
+                      {filteredHolidays.length}
                     </StatusBadge>
                   )}
                 </span>
@@ -1087,7 +1095,7 @@ export default function Pengaturan() {
                     size="sm"
                     onClick={() => {
                       setHolidayFilterMonth("");
-                      setHolidayFilterYear("");
+                      setHolidayFilterYear(currentYear);
                       setHolidayFilterStatus("semua");
                     }}
                   >
@@ -1116,107 +1124,132 @@ export default function Pengaturan() {
                   </p>
                 </div>
               ) : (
-                <div className="flex flex-col divide-y divide-border rounded-control border border-border">
-                  {filteredHolidays.map((h, i) => {
-                    const isSingleDay = h.tanggal_mulai === h.tanggal_selesai;
-                    // Hari libur yang tanggal selesainya sudah lewat tidak
-                    // lagi bisa diedit/dihapus - hanya ditampilkan sebagai
-                    // riwayat.
-                    const isUpcoming = h.tanggal_selesai >= today;
-                    const isOngoing = isUpcoming && h.tanggal_mulai <= today;
+                <div className="max-h-[420px] overflow-auto rounded-control border border-border">
+                  <table className="w-full min-w-[600px] text-left text-sm">
+                    <thead className="sticky top-0 z-10 bg-surface">
+                      <tr className="border-b border-border">
+                        <th
+                          scope="col"
+                          className="whitespace-nowrap px-3 py-2 text-xs font-medium text-text-2"
+                        >
+                          Tanggal
+                        </th>
+                        <th
+                          scope="col"
+                          className="whitespace-nowrap px-3 py-2 text-xs font-medium text-text-2"
+                        >
+                          Nama
+                        </th>
+                        <th
+                          scope="col"
+                          className="whitespace-nowrap px-3 py-2 text-xs font-medium text-text-2"
+                        >
+                          Status
+                        </th>
+                        <th
+                          scope="col"
+                          className="whitespace-nowrap px-3 py-2 text-xs font-medium text-text-2"
+                        >
+                          Durasi
+                        </th>
+                        <th
+                          scope="col"
+                          className="whitespace-nowrap px-3 py-2 text-right text-xs font-medium text-text-2"
+                        >
+                          Aksi
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {filteredHolidays.map((h, i) => {
+                        const isSingleDay =
+                          h.tanggal_mulai === h.tanggal_selesai;
+                        // Hari libur yang tanggal selesainya sudah lewat tidak
+                        // lagi bisa diedit/dihapus - hanya ditampilkan sebagai
+                        // riwayat.
+                        const isUpcoming = h.tanggal_selesai >= today;
+                        const isOngoing =
+                          isUpcoming && h.tanggal_mulai <= today;
 
-                    // Status tampil: berlangsung (hari ini libur), akan
-                    // datang, atau sudah selesai (riwayat).
-                    const statusLabel = isOngoing
-                      ? "Berlangsung"
-                      : isUpcoming
-                        ? "Akan Datang"
-                        : "Selesai";
+                        // Status tampil: berlangsung (hari ini libur), akan
+                        // datang, atau sudah selesai (riwayat).
+                        const statusLabel = isOngoing
+                          ? "Berlangsung"
+                          : isUpcoming
+                            ? "Akan Datang"
+                            : "Selesai";
 
-                    // Badge tanggal: angka hari + singkatan bulan dari
-                    // tanggal mulai, redup kalau sudah jadi riwayat.
-                    const mulaiDate = new Date(`${h.tanggal_mulai}T00:00:00`);
-                    const dayNumber = Number.isNaN(mulaiDate.getTime())
-                      ? "-"
-                      : mulaiDate.getDate();
-                    const monthShort = Number.isNaN(mulaiDate.getTime())
-                      ? ""
-                      : mulaiDate.toLocaleDateString("id-ID", {
-                          month: "short",
-                        });
+                        const rentangTeks = isSingleDay
+                          ? formatTanggal(h.tanggal_mulai)
+                          : `${formatTanggal(h.tanggal_mulai)} — ${formatTanggal(h.tanggal_selesai)}`;
 
-                    const rentangTeks = isSingleDay
-                      ? formatTanggal(h.tanggal_mulai)
-                      : `${formatTanggal(h.tanggal_mulai)} — ${formatTanggal(h.tanggal_selesai)}`;
-
-                    return (
-                      <div
-                        key={`${h.tanggal_mulai}-${h.tanggal_selesai}-${i}`}
-                        className={`flex flex-wrap items-center gap-3 px-3 py-3 sm:px-4 ${
-                          isUpcoming ? "" : "opacity-70"
-                        }`}
-                      >
-                        <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-control border border-border bg-background">
-                          <span className="text-[11px] font-medium text-text-2">
-                            {monthShort}
-                          </span>
-                          <span className="text-lg font-semibold leading-none text-text tabular-nums">
-                            {dayNumber}
-                          </span>
-                        </div>
-
-                        <div className="min-w-0 flex-1 basis-40">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-medium text-text">
-                              {h.keterangan || "Hari Libur"}
-                            </span>
-                            <StatusBadge
-                              tone={
-                                isOngoing
-                                  ? "success"
-                                  : isUpcoming
-                                    ? "info"
-                                    : "neutral"
-                              }
-                            >
-                              {statusLabel}
-                            </StatusBadge>
-                          </div>
-                          <div className="mt-0.5 text-xs text-text-2 tabular-nums">
-                            {rentangTeks} ·{" "}
-                            {jumlahHariLibur(
-                              h.tanggal_mulai,
-                              h.tanggal_selesai,
-                            )}{" "}
-                            hari
-                          </div>
-                        </div>
-
-                        {isAdmin && isUpcoming && (
-                          <div className="flex items-center gap-1">
-                            <Button
-                              variant="row"
-                              size="xs"
-                              onClick={() => openHolidayModal(h)}
-                            >
-                              <i
-                                className="fa-solid fa-pen text-[11px]"
-                                aria-hidden="true"
-                              ></i>
-                              Edit
-                            </Button>
-                            <Button
-                              variant="rowDanger"
-                              size="xs"
-                              onClick={() => handleDeleteHoliday(h)}
-                            >
-                              Hapus
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                        return (
+                          <tr
+                            key={`${h.tanggal_mulai}-${h.tanggal_selesai}-${i}`}
+                            className={`h-12 hover:bg-background ${
+                              isUpcoming ? "" : "opacity-70"
+                            }`}
+                          >
+                            <td className="h-12 whitespace-nowrap px-3 align-middle text-text tabular-nums">
+                              {rentangTeks}
+                            </td>
+                            <td className="h-12 px-3 align-middle">
+                              <span
+                                className="block max-w-[260px] truncate font-medium text-text"
+                                title={h.keterangan || "Hari Libur"}
+                              >
+                                {h.keterangan || "Hari Libur"}
+                              </span>
+                            </td>
+                            <td className="h-12 whitespace-nowrap px-3 align-middle">
+                              <StatusBadge
+                                tone={
+                                  isOngoing
+                                    ? "success"
+                                    : isUpcoming
+                                      ? "info"
+                                      : "neutral"
+                                }
+                              >
+                                {statusLabel}
+                              </StatusBadge>
+                            </td>
+                            <td className="h-12 whitespace-nowrap px-3 align-middle text-text-2 tabular-nums">
+                              {jumlahHariLibur(
+                                h.tanggal_mulai,
+                                h.tanggal_selesai,
+                              )}{" "}
+                              hari
+                            </td>
+                            <td className="h-12 whitespace-nowrap px-3 align-middle text-right">
+                              {isAdmin && isUpcoming && (
+                                <div className="flex items-center justify-end gap-1">
+                                  <Button
+                                    variant="row"
+                                    size="xs"
+                                    onClick={() => openHolidayModal(h)}
+                                  >
+                                    <i
+                                      className="fa-solid fa-pen text-[11px]"
+                                      aria-hidden="true"
+                                    ></i>
+                                    Edit
+                                  </Button>
+                                  <Button
+                                    variant="rowDanger"
+                                    size="xs"
+                                    onClick={() => handleDeleteHoliday(h)}
+                                  >
+                                    Hapus
+                                  </Button>
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               )}
 
