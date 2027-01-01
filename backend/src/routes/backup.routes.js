@@ -6,16 +6,18 @@ const { requireAdminPassword } = require('../middlewares/adminPassword.middlewar
 const multer = require('multer');
 const ctrl = require('../controllers/backup.controller');
 
-// Upload restore pakai memoryStorage supaya buffer JSON bisa langsung
-// di-parse; batas 20 MB jauh melampaui kebutuhan file backup ukuran wajar.
+// Upload restore pakai memoryStorage supaya buffer bisa langsung dibaca
+// (JSON lama maupun arsip ZIP berisi database + uploads). Batas 100 MB
+// memberi ruang untuk file upload dalam arsip backup.
 const uploadBackup = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 20 * 1024 * 1024 },
+  limits: { fileSize: 100 * 1024 * 1024 },
 });
 
 // Endpoint backup/restore hanya untuk Admin
 router.use(authenticate, authorize(ROLES.ADMIN));
 router.get('/export', asyncHandler(ctrl.exportBackup));
+router.get('/export-zip', asyncHandler(ctrl.exportBackupZip));
 router.get('/stats', asyncHandler(ctrl.backupStats));
 // Password admin divalidasi SETELAH multer membaca field multipart
 // (`adminPassword`) supaya nilainya sudah ada di req.body.

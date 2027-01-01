@@ -35,6 +35,7 @@ export default function BackupCard() {
   // false — supaya effect di bawah tidak perlu memanggil setState sinkron.
   const [loading, setLoading] = useState(isAdmin);
   const [downloading, setDownloading] = useState(false);
+  const [downloadingZip, setDownloadingZip] = useState(false);
 
   // Restore: file terpilih + teks konfirmasi (harus persis "RESTORE").
   const [restoreFile, setRestoreFile] = useState(null);
@@ -84,7 +85,7 @@ export default function BackupCard() {
 
   const handleRestore = async () => {
     if (!restoreFile) {
-      await alert("Pilih file backup JSON terlebih dahulu.", {
+      await alert("Pilih file backup ZIP atau JSON terlebih dahulu.", {
         title: "File Belum Dipilih",
       });
       return;
@@ -111,21 +112,67 @@ export default function BackupCard() {
     // Tabel yang tidak ada di file backup tidak ikut di-restore. Tampilkan
     // supaya file lama (mis. tanpa `piket_swaps`) tidak lewat tanpa disadari.
     const missingTables = res.data?.data?.missing_tables || [];
+    const restoredUploads = res.data?.data?.restored_uploads || 0;
+    const failedUploads = res.data?.data?.failed_uploads || [];
+    const uploadInfo =
+      restoredUploads > 0 ? ` ${restoredUploads} file upload ikut dipulihkan.` : "";
     if (missingTables.length > 0) {
       await alert(
         `Restore berhasil, namun file backup tidak memuat ${missingTables.length} tabel: ` +
           `${missingTables.join(", ")}. Tabel tersebut tidak ikut dipulihkan - ` +
-          "unduh ulang backup dari versi terbaru agar seluruh data tercakup.",
+          "unduh ulang backup dari versi terbaru agar seluruh data tercakup." +
+          uploadInfo,
+        { title: "Restore Sebagian", danger: true },
+      );
+    } else if (failedUploads.length > 0) {
+      await alert(
+        `Restore data berhasil, tetapi ${failedUploads.length} file upload gagal ` +
+          "ditulis ke folder uploads. Periksa izin tulis folder uploads di server.",
         { title: "Restore Sebagian", danger: true },
       );
     } else {
       await alert(
-        res.data.message || "Restore data berhasil.",
+        (res.data.message || "Restore data berhasil.") + uploadInfo,
         { title: "Restore Berhasil" },
       );
     }
     clearRestoreForm();
     await loadStats();
+  };
+
+  // Unduh backup lengkap dalam arsip ZIP: semua tabel database + semua file
+  // upload + manifest.json. Endpoint: GET /api/backup/export-zip.
+  const handleDownloadZip = async () => {
+    setDownloadingZip(true);
+    try {
+      const res = await api.get("/backup/export-zip", {
+        responseType: "blob",
+      });
+
+      const disposition = res.headers?.["content-disposition"] || "";
+      const match = disposition.match(/filename="([^"]+)"/);
+      const fileName = match
+        ? match[1]
+        : `backup-bumdesma-${todayISO().replaceAll("-", "")}.zip`;
+
+      const url = window.URL.createObjectURL(
+        new Blob([res.data], { type: "application/zip" }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      await alert(getErrorMessage(err, "Gagal mengunduh backup ZIP."), {
+        title: "Gagal Mengunduh",
+        danger: true,
+      });
+    } finally {
+      setDownloadingZip(false);
+    }
   };
 
   const handleDownload = async () => {
@@ -172,8 +219,10 @@ export default function BackupCard() {
   return (
     <Panel title="Backup Data" bodyClassName="p-4 sm:p-5 flex flex-col gap-4">
       <p className="text-sm text-text-2">
-        Unduh salinan seluruh data sistem dalam satu file JSON. Simpan file di
-        tempat aman - file berisi data sensitif termasuk password (ter-hash).
+        Unduh salinan seluruh data sistem (semua tabel database + semua file
+        upload + manifest.json) dalam satu file ZIP. Simpan file di tempat aman
+        - file berisi data sensitif termasuk password (ter-hash). Backup JSON
+        lama tetap tersedia.
       </p>
 
       {loading ? (
@@ -209,6 +258,20 @@ export default function BackupCard() {
         <Button
           variant="secondary"
           size="sm"
+          onClick={handleDownloadZip}
+          disabled={downloadingZip || loading}
+        >
+          <i
+            className={`fa-solid ${
+              downloadingZip ? "fa-spinner fa-spin" : "fa-file-zipper"
+            }`}
+            aria-hidden="true"
+          ></i>
+          {downloadingZip ? "Menyiapkan backup..." : "Unduh Backup ZIP"}
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={handleDownload}
           disabled={downloading || loading}
         >
@@ -229,15 +292,16 @@ export default function BackupCard() {
       <div className="border-t border-border pt-4">
         <div className="text-sm font-semibold text-text">Restore Data</div>
         <p className="mb-3 mt-1 text-sm text-text-2">
-          Unggah file backup JSON untuk memulihkan data. Seluruh data yang ada
-          sekarang akan dihapus dan diganti isi file backup.
+          Unggah file backup ZIP (database + upload) atau JSON untuk memulihkan
+          data. Seluruh data yang ada sekarang akan dihapus dan diganti isi file
+          backup. File upload dari arsip ZIP ditulis kembali ke folder uploads.
         </p>
 
         <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
           <input
             ref={fileInputRef}
             type="file"
-            accept="application/json,.json"
+            accept="application/zip,application/json,.zip,.json"
             onChange={handlePickRestoreFile}
             className="text-xs text-text-2 file:mr-3 file:h-8 file:cursor-pointer file:rounded-control file:border file:border-border file:bg-surface file:px-2.5 file:text-xs file:font-medium file:text-text hover:file:bg-background"
           />
