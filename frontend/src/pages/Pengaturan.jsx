@@ -33,14 +33,22 @@ function ModalWrapper({
   saving,
   saveLabel = "Simpan",
   savingLabel = "Menyimpan...",
+  saveDisabled = false,
+  maxWidthClass = "max-w-sm",
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-      <div className="w-full max-w-sm rounded-panel border border-border bg-surface p-5 shadow-overlay">
+      <div
+        className={`w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-panel border border-border bg-surface p-5 shadow-overlay`}
+      >
         <h2 className="mb-4 text-base font-semibold text-text">{title}</h2>
         {children}
         <div className="mt-5 flex gap-2">
-          <Button onClick={onSave} disabled={saving} className="flex-1">
+          <Button
+            onClick={onSave}
+            disabled={saving || saveDisabled}
+            className="flex-1"
+          >
             {saving ? savingLabel : saveLabel}
           </Button>
           <Button
@@ -560,6 +568,356 @@ function HariLiburModal({ existing, editData, editIndex, onClose, onSaved }) {
   );
 }
 
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+// Tanggal YYYY-MM-DD yang ada di kalender (mis. 2027-02-30 ditolak).
+function isValidIsoDate(value) {
+  if (typeof value !== "string" || !ISO_DATE_PATTERN.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return (
+    !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+  );
+}
+
+function addDaysIso(iso, days) {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+// Kunci pembanding nama untuk penggabungan rentang: awalan "Cuti Bersama "
+// diabaikan supaya "Cuti Bersama Natal" dan "Natal" dianggap sama.
+function holidayNameKey(name) {
+  return String(name)
+    .trim()
+    .replace(/^cuti bersama\s+/i, "")
+    .trim()
+    .toLowerCase();
+}
+
+// Semua tanggal yang sudah tercakup data hari libur lama (rentang diurai
+// per hari, termasuk data lama berbentuk string tanggal).
+function expandHolidayDates(holidays) {
+  const dates = new Set();
+  for (const h of holidays) {
+    if (!isValidIsoDate(h.tanggal_mulai)) continue;
+    const akhir = isValidIsoDate(h.tanggal_selesai)
+      ? h.tanggal_selesai
+      : h.tanggal_mulai;
+    if (akhir < h.tanggal_mulai) continue;
+    for (let d = h.tanggal_mulai; d <= akhir; d = addDaysIso(d, 1)) {
+      dates.add(d);
+    }
+  }
+  return dates;
+}
+
+// Membaca JSON hari libur lalu membuat rencana import tanpa menyimpan apa pun:
+// entri yang akan ditambah (sudah digabung jadi rentang), tanggal yang
+// dilewati karena duplikat/nonaktif, dan item tidak valid beserta alasannya.
+function analyzeHolidayJson(text, existingHolidays) {
+  const result = {
+    error: null,
+    toAdd: [],
+    duplicateDates: [],
+    inactiveCount: 0,
+    invalid: [],
+    totalDays: 0,
+  };
+
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    result.error =
+      "Teks bukan JSON yang valid. Periksa kurung, koma, dan tanda kutip.";
+    return result;
+  }
+
+  let list;
+  if (Array.isArray(parsed)) {
+    list = parsed;
+  } else if (
+    parsed &&
+    typeof parsed === "object" &&
+    Array.isArray(parsed.data)
+  ) {
+    if (parsed.success === false) {
+      result.error =
+        'Objek JSON berisi "success": false sehingga data tidak dapat diimport.';
+      return result;
+    }
+    list = parsed.data;
+  } else {
+    result.error =
+      'Format tidak dikenali. Gunakan array hari libur atau objek {"success":true,"data":[...]}.';
+    return result;
+  }
+
+  if (list.length === 0) {
+    result.error = "Daftar hari libur di dalam JSON kosong.";
+    return result;
+  }
+
+  const existingDates = expandHolidayDates(existingHolidays);
+  const seenDates = new Set();
+  const validItems = [];
+
+  list.forEach((item, index) => {
+    const no = index + 1;
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      result.invalid.push({
+        no,
+        label: "",
+        reason: "Item bukan objek hari libur.",
+      });
+      return;
+    }
+
+    const rawName = typeof item.name === "string" ? item.name.trim() : "";
+
+    // is_active=0 / false menandai libur nonaktif -> dilewati.
+    if (
+      item.is_active === 0 ||
+      item.is_active === false ||
+      item.is_active === "0" ||
+      item.is_active === "false"
+    ) {
+      result.inactiveCount += 1;
+      return;
+    }
+
+    if (item.date === undefined || item.date === null || item.date === "") {
+      result.invalid.push({ no, label: rawName || "-", reason: "date wajib diisi." });
+      return;
+    }
+    if (!isValidIsoDate(item.date)) {
+      result.invalid.push({
+        no,
+        label: rawName || String(item.date),
+        reason: `date "${item.date}" tidak valid (format YYYY-MM-DD).`,
+      });
+      return;
+    }
+    if (!rawName) {
+      result.invalid.push({ no, label: item.date, reason: "name wajib diisi." });
+      return;
+    }
+    if (existingDates.has(item.date) || seenDates.has(item.date)) {
+      result.duplicateDates.push({ date: item.date, name: rawName });
+      return;
+    }
+
+    seenDates.add(item.date);
+    validItems.push({ date: item.date, name: rawName });
+  });
+
+  // Gabung rentang: hanya hari yang benar-benar bersambung (hari setelah
+  // tanggal selesai entri sebelumnya) dengan nama sama setelah "Cuti Bersama "
+  // dibuang. Jeda seperti akhir pekan tidak dijembatani, sehingga Jumat dan
+  // Senin tetap menjadi dua entri terpisah.
+  const sorted = [...validItems].sort((a, b) => a.date.localeCompare(b.date));
+  for (const item of sorted) {
+    const prev = result.toAdd[result.toAdd.length - 1];
+    const sambung =
+      prev &&
+      holidayNameKey(prev.keterangan) === holidayNameKey(item.name) &&
+      item.date === addDaysIso(prev.tanggal_selesai, 1);
+    if (sambung) {
+      prev.tanggal_selesai = item.date;
+    } else {
+      result.toAdd.push({
+        tanggal_mulai: item.date,
+        tanggal_selesai: item.date,
+        keterangan: item.name,
+      });
+    }
+  }
+
+  result.totalDays = sorted.length;
+  return result;
+}
+
+// Import daftar hari libur dari JSON (mis. hasil unduhan API hari libur
+// nasional). Data yang tersimpan tetap memakai format rentang
+// { tanggal_mulai, tanggal_selesai, keterangan } yang juga dibaca app mobile.
+function ImportHariLiburModal({ existing, onClose, onSaved }) {
+  const [text, setText] = useState("");
+  const [askPassword, setAskPassword] = useState(false);
+
+  const analysis =
+    text.trim() === "" ? null : analyzeHolidayJson(text, existing);
+  const canSave = !!analysis && !analysis.error && analysis.toAdd.length > 0;
+
+  return (
+    <>
+      <ModalWrapper
+        title="Import Hari Libur dari JSON"
+        onClose={onClose}
+        onSave={() => canSave && setAskPassword(true)}
+        saving={false}
+        saveDisabled={!canSave}
+        saveLabel={canSave ? "Simpan" : "Tidak Ada Data"}
+        maxWidthClass="max-w-2xl"
+      >
+        <div className="flex flex-col gap-3">
+          <div>
+            <label className={labelClass} htmlFor="import-holiday-json">
+              JSON Hari Libur
+            </label>
+            <textarea
+              id="import-holiday-json"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={6}
+              spellCheck={false}
+              placeholder='{"success":true,"data":[{"date":"2027-01-01","name":"Tahun Baru 2027 Masehi","is_active":1}]}'
+              className="w-full rounded-control border border-border bg-surface px-3 py-2 font-mono text-xs text-text placeholder:text-muted focus:border-primary"
+            />
+            <p className="mt-1 text-xs text-text-2">
+              Tempel objek lengkap {"{"}success, data{"}"} atau array datanya
+              saja. Field date (YYYY-MM-DD) dan name wajib diisi. Item dengan
+              is_active bernilai 0 dilewati. Tanggal yang sudah tercakup data
+              lama tidak ditambahkan lagi.
+            </p>
+          </div>
+
+          {analysis?.error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-control border border-danger/40 bg-danger/10 px-3 py-2.5 text-sm text-danger"
+            >
+              <i
+                className="fa-solid fa-triangle-exclamation mt-0.5"
+                aria-hidden="true"
+              ></i>
+              <span>{analysis.error}</span>
+            </div>
+          )}
+
+          {analysis && !analysis.error && (
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap gap-2 text-xs">
+                <StatusBadge
+                  tone={analysis.toAdd.length > 0 ? "success" : "neutral"}
+                  dot={false}
+                >
+                  Akan ditambah: {analysis.toAdd.length} entri (
+                  {analysis.totalDays} hari)
+                </StatusBadge>
+                <StatusBadge
+                  tone={
+                    analysis.duplicateDates.length > 0 ? "warning" : "neutral"
+                  }
+                  dot={false}
+                >
+                  Dilewati duplikat: {analysis.duplicateDates.length}
+                </StatusBadge>
+                {analysis.inactiveCount > 0 && (
+                  <StatusBadge tone="neutral" dot={false}>
+                    Dilewati nonaktif: {analysis.inactiveCount}
+                  </StatusBadge>
+                )}
+                <StatusBadge
+                  tone={analysis.invalid.length > 0 ? "danger" : "neutral"}
+                  dot={false}
+                >
+                  Tidak valid: {analysis.invalid.length}
+                </StatusBadge>
+              </div>
+
+              {analysis.toAdd.length > 0 ? (
+                <div>
+                  <p className="mb-1 text-xs font-medium text-text-2">
+                    Akan ditambah
+                  </p>
+                  <ul className="max-h-40 divide-y divide-border overflow-auto rounded-control border border-border text-sm">
+                    {analysis.toAdd.map((h, idx) => (
+                      <li
+                        key={`${h.tanggal_mulai}-${idx}`}
+                        className="flex items-center justify-between gap-3 px-3 py-1.5"
+                      >
+                        <span className="whitespace-nowrap text-text tabular-nums">
+                          {h.tanggal_mulai === h.tanggal_selesai
+                            ? formatTanggal(h.tanggal_mulai)
+                            : `${formatTanggal(h.tanggal_mulai)} — ${formatTanggal(h.tanggal_selesai)}`}
+                        </span>
+                        <span
+                          className="min-w-0 truncate text-text-2"
+                          title={h.keterangan || "Hari Libur"}
+                        >
+                          {h.keterangan || "Hari Libur"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <p className="text-sm text-text-2">
+                  Tidak ada hari libur baru untuk ditambahkan. Semua tanggal
+                  valid sudah tercakup di data lama.
+                </p>
+              )}
+
+              {analysis.duplicateDates.length > 0 && (
+                <div>
+                  <p className="mb-1 text-xs font-medium text-text-2">
+                    Dilewati karena sudah ada
+                  </p>
+                  <p className="max-h-24 overflow-auto rounded-control border border-border bg-background px-3 py-2 text-xs text-text-2 tabular-nums">
+                    {analysis.duplicateDates.map((d) => d.date).join(", ")}
+                  </p>
+                </div>
+              )}
+
+              {analysis.invalid.length > 0 && (
+                <div>
+                  <p className="mb-1 text-xs font-medium text-text-2">
+                    Tidak valid (tidak akan disimpan)
+                  </p>
+                  <ul className="max-h-28 divide-y divide-border overflow-auto rounded-control border border-border text-xs">
+                    {analysis.invalid.map((item, idx) => (
+                      <li
+                        key={idx}
+                        className="flex flex-wrap gap-x-2 px-3 py-1.5"
+                      >
+                        <span className="font-medium text-text">
+                          Item ke-{item.no}
+                        </span>
+                        {item.label && (
+                          <span className="text-text-2">{item.label}</span>
+                        )}
+                        <span className="text-danger">{item.reason}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </ModalWrapper>
+      {askPassword && analysis && (
+        <AdminPasswordModal
+          message="Masukkan password admin untuk mengimport hari libur."
+          confirmLabel="Import"
+          onCancel={() => setAskPassword(false)}
+          onAuthorized={async (adminPassword) => {
+            const next = [...existing, ...analysis.toAdd].sort((a, b) =>
+              a.tanggal_mulai.localeCompare(b.tanggal_mulai),
+            );
+            await api.put("/settings", {
+              national_holidays: next,
+              adminPassword,
+            });
+            onSaved();
+          }}
+        />
+      )}
+    </>
+  );
+}
+
 export default function Pengaturan() {
   const { user } = useAuth();
   const { alert, confirm } = useModal();
@@ -1039,14 +1397,27 @@ export default function Pengaturan() {
               }
               actions={
                 isAdmin && (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => openHolidayModal(null)}
-                  >
-                    <i className="fa-solid fa-plus" aria-hidden="true"></i>
-                    Tambah Hari Libur
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setActiveModal("import-hari-libur")}
+                    >
+                      <i
+                        className="fa-solid fa-file-import"
+                        aria-hidden="true"
+                      ></i>
+                      Import JSON
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => openHolidayModal(null)}
+                    >
+                      <i className="fa-solid fa-plus" aria-hidden="true"></i>
+                      Tambah Hari Libur
+                    </Button>
+                  </div>
                 )
               }
               bodyClassName="p-4 sm:p-5 flex flex-col gap-4"
@@ -1305,6 +1676,13 @@ export default function Pengaturan() {
               : null
           }
           editIndex={editingHolidayIndex}
+          onClose={close}
+          onSaved={saved}
+        />
+      )}
+      {activeModal === "import-hari-libur" && (
+        <ImportHariLiburModal
+          existing={holidays}
           onClose={close}
           onSaved={saved}
         />
