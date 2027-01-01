@@ -743,7 +743,26 @@ function analyzeHolidayJson(text, existingHolidays) {
 // { tanggal_mulai, tanggal_selesai, keterangan } yang juga dibaca app mobile.
 function ImportHariLiburModal({ existing, onClose, onSaved }) {
   const [text, setText] = useState("");
+  const [fileName, setFileName] = useState("");
+  const [fileError, setFileError] = useState("");
   const [askPassword, setAskPassword] = useState(false);
+
+  // Baca file JSON yang dipilih lalu isi textarea (preview & simpan memakai
+  // alur yang sama seperti tempel teks).
+  const handlePickFile = async (e) => {
+    const input = e.target;
+    const file = input.files?.[0] ?? null;
+    input.value = ""; // supaya file yang sama bisa dipilih ulang
+    if (!file) return;
+    setFileError("");
+    try {
+      const content = await file.text();
+      setText(content);
+      setFileName(file.name);
+    } catch {
+      setFileError(`Gagal membaca file "${file.name}".`);
+    }
+  };
 
   const analysis =
     text.trim() === "" ? null : analyzeHolidayJson(text, existing);
@@ -762,13 +781,45 @@ function ImportHariLiburModal({ existing, onClose, onSaved }) {
       >
         <div className="flex flex-col gap-3">
           <div>
+            <label className={labelClass} htmlFor="import-holiday-file">
+              Import dari File
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                id="import-holiday-file"
+                type="file"
+                accept=".json,application/json"
+                onChange={handlePickFile}
+                className="text-xs text-text-2 file:mr-3 file:h-8 file:cursor-pointer file:rounded-control file:border file:border-border file:bg-surface file:px-2.5 file:text-xs file:font-medium file:text-text hover:file:bg-background"
+              />
+              {fileName && (
+                <span className="min-w-0 truncate text-xs text-text-2">
+                  {fileName}
+                </span>
+              )}
+            </div>
+            <p className="mt-1 text-xs text-text-2">
+              Pilih file JSON untuk mengisi kolom di bawah, lalu periksa
+              preview sebelum menyimpan.
+            </p>
+            {fileError && (
+              <p className="mt-1 text-xs text-danger" role="alert">
+                {fileError}
+              </p>
+            )}
+          </div>
+
+          <div>
             <label className={labelClass} htmlFor="import-holiday-json">
               JSON Hari Libur
             </label>
             <textarea
               id="import-holiday-json"
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => {
+                setText(e.target.value);
+                setFileName("");
+              }}
               rows={6}
               spellCheck={false}
               placeholder='{"success":true,"data":[{"date":"2027-01-01","name":"Tahun Baru 2027 Masehi","is_active":1}]}'
