@@ -36,9 +36,18 @@ const JENIS_IZIN_LABEL = {
   cuti: "Cuti",
 };
 
-function statusLabel(status, jenisIzin) {
+// Status tetap "tepat_waktu"; late_minutes > 0 menandai absen masuk masih
+// dalam toleransi keterlambatan jadwal. Penanda ini disimpan backend saat
+// absen/koreksi sehingga tidak berubah saat Admin mengganti jadwal.
+function isWithinTolerance(status, lateMinutes) {
+  return status === "tepat_waktu" && (lateMinutes ?? 0) > 0;
+}
+
+function statusLabel(status, jenisIzin, lateMinutes) {
   if (status === "izin_cuti")
     return JENIS_IZIN_LABEL[jenisIzin] || STATUS_LABEL.izin_cuti;
+  if (isWithinTolerance(status, lateMinutes))
+    return "Tepat Waktu (Dalam Toleransi)";
   return STATUS_LABEL[status] || status;
 }
 
@@ -171,6 +180,7 @@ export default function Absensi() {
       jam_masuk: rec?.jam_masuk ?? null,
       jam_pulang: rec?.jam_pulang ?? null,
       status: rec?.status ?? null,
+      late_minutes: rec?.late_minutes ?? null,
       jenis_izin: rec?.jenis_izin ?? null,
     };
   });
@@ -245,10 +255,10 @@ export default function Absensi() {
 
   const deleteConfig = deleteAction ? DELETE_ACTIONS[deleteAction.type] : null;
 
-  const renderStatus = (s, jenisIzin) =>
+  const renderStatus = (s, jenisIzin, lateMinutes) =>
     s ? (
       <StatusBadge tone={STATUS_TONE[s] || "neutral"}>
-        {statusLabel(s, jenisIzin)}
+        {statusLabel(s, jenisIzin, lateMinutes)}
       </StatusBadge>
     ) : (
       <StatusBadge tone="neutral">Belum Absen</StatusBadge>
@@ -287,7 +297,7 @@ export default function Absensi() {
       header: "Status",
       mobile: "hidden",
       className: "whitespace-nowrap",
-      render: (r) => renderStatus(r.status, r.jenis_izin),
+      render: (r) => renderStatus(r.status, r.jenis_izin, r.late_minutes),
     },
     ...(canEdit
       ? [
@@ -319,7 +329,7 @@ export default function Absensi() {
           </div>
           <div className="text-xs text-text-2 mt-0.5">{r.jabatan || "-"}</div>
         </div>
-        {renderStatus(r.status, r.jenis_izin)}
+        {renderStatus(r.status, r.jenis_izin, r.late_minutes)}
       </div>
 
       <dl className="grid grid-cols-2 gap-2 text-xs">

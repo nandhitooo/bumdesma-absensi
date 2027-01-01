@@ -28,6 +28,11 @@ const {
   LEAVE_STATUS,
   DAY_TYPE,
 } = require("../utils/constants");
+const {
+  evaluateCheckIn,
+  resolveManualCheckIn,
+  isWithinTolerance,
+} = require("../utils/attendanceStatus");
 
 function minutesBetween(a, b) {
   return Math.round((a.getTime() - b.getTime()) / 60000);
@@ -223,18 +228,14 @@ const scan = async (req, res) => {
       ? combineDateAndTime(dateOnlyStr, schedule.start_time)
       : null;
     const toleranceMinutes = schedule ? schedule.late_tolerance_minutes : 0;
-    let status = ATTENDANCE_STATUS.TEPAT_WAKTU;
-    let lateMinutes = 0;
-
-    if (scheduleStart) {
-      const deadline = new Date(
-        scheduleStart.getTime() + toleranceMinutes * 60000,
-      );
-      if (now > deadline) {
-        status = ATTENDANCE_STATUS.TERLAMBAT;
-        lateMinutes = minutesBetween(now, scheduleStart);
-      }
-    }
+    // Bandingkan per menit: masuk <= T tepat waktu; T < masuk <= T+N tetap
+    // tepat_waktu dengan late_minutes > 0 (penanda dalam toleransi);
+    // masuk > T+N terlambat.
+    const { status, lateMinutes } = evaluateCheckIn({
+      masukAt: now,
+      scheduleStart,
+      toleranceMinutes,
+    });
 
     const payload = {
       user_id: userId,
@@ -265,7 +266,9 @@ const scan = async (req, res) => {
       message:
         status === ATTENDANCE_STATUS.TERLAMBAT
           ? `Absen masuk berhasil, namun Anda tercatat TERLAMBAT ${lateMinutes} menit.`
-          : "Absen masuk berhasil. Selamat bekerja!",
+          : isWithinTolerance(status, lateMinutes)
+            ? "Absen masuk berhasil. Anda tercatat Tepat Waktu (dalam toleransi)."
+            : "Absen masuk berhasil. Selamat bekerja!",
       data: { attendance: saved, jenis: "masuk" },
     });
   }
@@ -349,13 +352,28 @@ const createManual = async (req, res) => {
     });
   }
 
+  // Status pilihan Admin dihormati; late_minutes dihitung dengan aturan yang
+  // sama dengan scan (toleransi ditandai status tepat_waktu + late_minutes > 0).
+  const resolved = await resolveScheduleForUser(userId, tanggal);
+  const schedule = resolved.schedule;
+  const checkIn = resolveManualCheckIn({
+    requestedStatus: status || ATTENDANCE_STATUS.ALPA,
+    masukAt: jam_masuk ? new Date(jam_masuk) : null,
+    scheduleStart: schedule
+      ? combineDateAndTime(tanggal, schedule.start_time)
+      : null,
+    toleranceMinutes: schedule ? schedule.late_tolerance_minutes : 0,
+  });
+
   const attendance = await Attendance.create({
     user_id: userId,
+    schedule_id: schedule ? schedule.id : null,
     tanggal,
     jam_masuk: jam_masuk || null,
     jam_pulang: jam_pulang || null,
-    status: status || ATTENDANCE_STATUS.ALPA,
+    status: checkIn.status,
     checkout_status: checkout_status || null,
+    late_minutes: checkIn.lateMinutes === undefined ? 0 : checkIn.lateMinutes,
     notes: notes || null,
     is_manual_correction: true,
     corrected_by: req.user.id,
@@ -487,6 +505,34 @@ const correctManually = async (req, res) => {
   if (checkout_status !== undefined)
     attendance.checkout_status = checkout_status;
   if (notes !== undefined) attendance.notes = notes;
+
+  // Hitung ulang penanda toleransi saat Admin mengoreksi absensi. Jadwal yang
+  // dipakai adalah jadwal record (schedule_id) atau jadwal tanggal tersebut.
+  const finalStatus = status !== undefined ? status : attendance.status;
+  let schedule = null;
+  if (attendance.schedule_id) {
+    schedule = await WorkSchedule.findByPk(attendance.schedule_id);
+  }
+  if (!schedule) {
+    const resolved = await resolveScheduleForUser(
+      attendance.user_id,
+      attendance.tanggal,
+    );
+    schedule = resolved.schedule || null;
+    if (schedule) attendance.schedule_id = schedule.id;
+  }
+  const checkIn = resolveManualCheckIn({
+    requestedStatus: finalStatus,
+    masukAt: attendance.jam_masuk ? new Date(attendance.jam_masuk) : null,
+    scheduleStart: schedule
+      ? combineDateAndTime(attendance.tanggal, schedule.start_time)
+      : null,
+    toleranceMinutes: schedule ? schedule.late_tolerance_minutes : 0,
+  });
+  attendance.status = checkIn.status;
+  if (checkIn.lateMinutes !== undefined) {
+    attendance.late_minutes = checkIn.lateMinutes;
+  }
 
   attendance.is_manual_correction = true;
   attendance.corrected_by = req.user.id;
